@@ -190,7 +190,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
         <span id="miniBuddy" class="mini-buddy" onclick="window.UZM.pokeBuddy()"></span>
         <button id="btnHome" class="pill-btn btn-home" style="display:none;" onclick="window.UZM.goHome()">&#127968; Ana Sayfa</button>
         <span class="stat-badge">&#11088; <span id="starCount">0</span></span>
-        <span class="ver-tag">v5.3</span>
+        <span class="ver-tag">v5.4</span>
       </div>
       <div class="top-right">
         <button class="pill-btn btn-story" onclick="window.UZM.openStory()">&#128214; Hikaye</button>
@@ -311,32 +311,196 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     v_praise_en: [147.56, 153.89], v_levelup: [154.41, 158.62],
     v_chest: [159.14, 164.89], v_try: [165.41, 169.60]
   };
-  var voiceEl = null, voiceReady = false, spriteStart = 0, spriteEnd = 0, spriteTimer = null, spriteSeekPending = false;
+  // iOS 8'de sorular ve sayilar bu kayitlardan okunur (metin -> dosyadaki [baslangic, bitis] saniyesi).
+  var REC_CLIPS = {
+    sorular: {
+      'Kaç tane Yeşil Rupi var?': [0.50, 1.95],
+      'Kaç tane Pembe Rupi var?': [2.55, 4.04],
+      'Kaç tane Kalp var?': [4.64, 5.82],
+      'Kaç tane Yıldız var?': [6.42, 7.65],
+      'Kaç tane Triforce var?': [8.25, 9.69],
+      'Kaç tane Unicorn var?': [10.29, 11.67],
+      'Hangi bulutta daha çok Yeşil Rupi var?': [12.27, 14.55],
+      'Hangi bulutta daha çok Pembe Rupi var?': [15.15, 17.47],
+      'Hangi bulutta daha çok Kalp var?': [18.07, 20.03],
+      'Hangi bulutta daha çok Yıldız var?': [20.63, 22.64],
+      'Hangi bulutta daha çok Triforce var?': [23.24, 25.46],
+      'Hangi bulutta daha çok Unicorn var?': [26.06, 28.20],
+      'Hangi bulutta daha az Yeşil Rupi var?': [28.80, 31.02],
+      'Hangi bulutta daha az Pembe Rupi var?': [31.62, 33.85],
+      'Hangi bulutta daha az Kalp var?': [34.45, 36.39],
+      'Hangi bulutta daha az Yıldız var?': [36.99, 38.95],
+      'Hangi bulutta daha az Triforce var?': [39.55, 41.71],
+      'Hangi bulutta daha az Unicorn var?': [42.31, 44.41],
+      'Hangi kartın değeri daha büyük?': [45.01, 46.84],
+      'Hangi kartın değeri daha küçük?': [47.44, 49.34],
+      'Sihirli örüntüde soru işaretine hangisi gelmeli?': [49.94, 52.96],
+      'Köprüdeki kayıp sayı hangisi?': [53.56, 55.52],
+      'Hyrule saati kaçı gösteriyor?': [56.12, 57.49],
+      'Hangisi Çember / Daire şekli?': [58.09, 60.25],
+      'Hangisi Kare şekli?': [60.85, 62.16],
+      'Hangisi Üçgen şekli?': [62.76, 64.24],
+      'Hangisi Dikdörtgen şekli?': [64.84, 66.55],
+      'Hiç köşesi olmayan yuvarlak şekil hangisi?': [67.15, 69.98],
+      '4 eşit kenarı ve 4 köşesi olan şekil hangisi?': [70.58, 73.91],
+      '3 köşesi ve 3 kenarı olan şekil hangisi?': [74.51, 77.38],
+      '2 uzun ve 2 kısa kenarı olan şekil hangisi?': [77.98, 81.05],
+      'Grafiğe bak! En çok hangisinden toplanmış?': [81.65, 85.25],
+      'Grafiğe bak! En az hangisinden toplanmış?': [85.85, 89.38],
+      'Grafikte kaç tane Rupi var?': [89.98, 91.72],
+      'Grafikte kaç tane Kalp var?': [92.32, 94.13],
+      'Grafikte kaç tane Yıldız var?': [94.73, 96.58],
+      'Rupi ile Kalp toplam kaç tane?': [97.18, 99.20],
+      'Rupi ile Yıldız toplam kaç tane?': [99.80, 101.93],
+      'Kalp ile Rupi toplam kaç tane?': [102.53, 104.46],
+      'Kalp ile Yıldız toplam kaç tane?': [105.06, 107.08],
+      'Yıldız ile Rupi toplam kaç tane?': [107.68, 109.71],
+      'Yıldız ile Kalp toplam kaç tane?': [110.31, 112.43],
+      'Rupi, Kalp sayısından kaç fazla?': [113.03, 115.76],
+      'Rupi, Yıldız sayısından kaç fazla?': [116.36, 119.14],
+      'Kalp, Rupi sayısından kaç fazla?': [119.74, 122.42],
+      'Kalp, Yıldız sayısından kaç fazla?': [123.02, 125.73],
+      'Yıldız, Rupi sayısından kaç fazla?': [126.33, 129.14],
+      'Yıldız, Kalp sayısından kaç fazla?': [129.74, 132.57],
+      'Sıradaki sayı hangisi?': [133.17, 134.73],
+      'Hepsi toplam kaç tane eder?': [135.33, 137.07],
+      'Kaç tane daha lazım?': [137.67, 139.04],
+      'Bazıları uçtu. Kaç tane kaldı?': [139.64, 142.51],
+      'Merhaba! Maceraya hazır mısın?': [143.11, 145.81],
+      'Good morning! Find the School! School!': [146.41, 151.19],
+      'Good morning! Find the Book! Book!': [151.79, 156.27],
+      'Good morning! Find the Pencil! Pencil!': [156.87, 161.73],
+      'Good morning! Find the School Bag! School Bag!': [162.33, 167.80],
+      'Good morning! Find the Chair! Chair!': [168.40, 173.07],
+      'Show me the School please!': [173.67, 175.60],
+      'Show me the Book please!': [176.20, 177.98],
+      'Show me the Pencil please!': [178.58, 180.56],
+      'Show me the School Bag please!': [181.16, 183.49],
+      'Show me the Chair please!': [184.09, 185.99],
+      'What colour is it? It is Red! Tap Red!': [186.59, 191.35],
+      'What colour is it? It is Blue! Tap Blue!': [191.95, 196.75],
+      'What colour is it? It is Green! Tap Green!': [197.35, 202.40],
+      'What colour is it? It is Yellow! Tap Yellow!': [203.00, 208.03],
+      'What colour is it? It is Pink! Tap Pink!': [208.63, 213.50],
+      'What colour is it? It is Purple! Tap Purple!': [214.10, 219.22],
+      'What colour is it? It is Orange! Tap Orange!': [219.82, 225.03],
+      'How many are there? Count in English!': [225.63, 229.12],
+      'Touch Eye! Eye!': [229.72, 231.72],
+      'Touch Nose! Nose!': [232.32, 235.00],
+      'Touch Mouth! Mouth!': [235.60, 238.17],
+      'Touch Hand! Hand!': [238.77, 241.37],
+      'Touch Sunny! Sunny!': [241.97, 244.54],
+      'Touch Rainy! Rainy!': [245.14, 247.70],
+      'Point to Eye! Eye!': [248.30, 250.51],
+      'Point to Nose! Nose!': [251.11, 253.92],
+      'Point to Mouth! Mouth!': [254.52, 257.25],
+      'Point to Hand! Hand!': [257.85, 260.65],
+      'Point to Sunny! Sunny!': [261.25, 264.01],
+      'Point to Rainy! Rainy!': [264.61, 267.34],
+      'She is my mother! Find Mother!': [267.94, 271.20],
+      'He is my father! Find Father!': [271.80, 275.24],
+      'She is my sister! Find Sister!': [275.84, 279.40],
+      'He is my brother! Find Brother!': [280.00, 283.30],
+      'This is the baby! Find Baby!': [283.90, 287.06],
+      'Where is the Cat? Cat!': [287.66, 290.37],
+      'Where is the Dog? Dog!': [290.97, 293.68],
+      'Where is the Bird? Bird!': [294.28, 296.90],
+      'Where is the Fish? Fish!': [297.50, 300.42],
+      'Where is the Rabbit? Rabbit!': [301.02, 303.91],
+      'Where is the House? House!': [304.51, 307.40],
+      'Apple! Which letter starts Apple?': [308.00, 311.30],
+      'Banana! Which letter starts Banana?': [311.90, 315.29],
+      'Milk! Which letter starts Milk?': [315.89, 319.10],
+      'Bread! Which letter starts Bread?': [319.70, 322.91],
+      'Egg! Which letter starts Egg?': [323.51, 326.54],
+      'Water! Which letter starts Water?': [327.14, 330.46],
+      'Do you like Apple? Tap the Apple!': [331.06, 334.47],
+      'Do you like Banana? Tap the Banana!': [335.07, 338.65],
+      'Do you like Milk? Tap the Milk!': [339.25, 342.53],
+      'Do you like Bread? Tap the Bread!': [343.13, 346.41],
+      'Do you like Egg? Tap the Egg!': [347.01, 350.17],
+      'Do you like Water? Tap the Water!': [350.77, 354.16],
+      'Try again! You can do it!': [354.76, 357.61]
+    },
+    sayilar: {
+      'bir': [0.50, 0.86],
+      'iki': [1.46, 1.98],
+      'üç': [2.58, 2.96],
+      'dört': [3.56, 4.11],
+      'beş': [4.71, 5.18],
+      'altı': [5.78, 6.33],
+      'yedi': [6.93, 7.46],
+      'sekiz': [8.06, 8.61],
+      'dokuz': [9.21, 9.76],
+      'on': [10.36, 10.78],
+      'on bir': [11.38, 11.92],
+      'on iki': [12.52, 13.16],
+      'on üç': [13.76, 14.33],
+      'on dört': [14.93, 15.69],
+      'on beş': [16.29, 16.98],
+      'on altı': [17.58, 18.31],
+      'on yedi': [18.91, 19.53],
+      'on sekiz': [20.13, 20.88],
+      'on dokuz': [21.48, 22.19],
+      'yirmi': [22.79, 23.41],
+      'one': [24.01, 24.68],
+      'two': [25.28, 25.78],
+      'three': [26.38, 27.01],
+      'four': [27.61, 28.37],
+      'five': [28.97, 29.74],
+      'six': [30.34, 31.23],
+      'seven': [31.83, 32.73],
+      'eight': [33.33, 33.85],
+      'nine': [34.45, 35.13],
+      'ten': [35.73, 36.42],
+      'eleven': [37.02, 37.84],
+      'twelve': [38.44, 39.24],
+      'thirteen': [39.84, 40.70],
+      'fourteen': [41.30, 42.25],
+      'fifteen': [42.85, 43.79],
+      'sixteen': [44.39, 45.58],
+      'seventeen': [46.18, 47.25],
+      'eighteen': [47.85, 48.65],
+      'nineteen': [49.25, 50.29],
+      'twenty': [50.89, 51.62]
+    }
+  };
+  var VOICE_FILES = { masal: 'sesler.mp3', sorular: 'sorular.mp3', sayilar: 'sayilar.mp3' };
+  var voiceEls = {}, voiceEl = null, spriteStart = 0, spriteEnd = 0, spriteTimer = null, spriteSeekPending = false;
+  var praisePlaying = false, queuedRec = null;
 
-  function initVoiceEl() {
-    if (voiceEl) return voiceEl;
+  function initVoiceEl(name) {
+    if (voiceEls[name]) return voiceEls[name];
     try {
-      voiceEl = new window.Audio();
-      voiceEl.preload = 'none';
-      voiceEl.src = 'sesler.mp3';
-      voiceEl.addEventListener('loadedmetadata', function() { voiceReady = true; }, false);
-    } catch (e) { voiceEl = null; }
-    return voiceEl;
+      var el = new window.Audio();
+      el.preload = 'none';
+      el.src = VOICE_FILES[name];
+      voiceEls[name] = el;
+      return el;
+    } catch (e) { return null; }
   }
 
-  // iOS 8 ses dosyasini ancak bir dokunus sirasinda yukler; ilk dokunusta kilidi ac.
+  // iOS 8 ses dosyasini ancak bir dokunus sirasinda yukler; ilk dokunusta hepsinin kilidini ac.
   if (isIOS8) {
     var primeVoice = function() {
       document.removeEventListener('click', primeVoice, true);
-      try { var el = initVoiceEl(); if (el) { el.preload = 'metadata'; el.load(); } } catch (e) {}
+      for (var name in VOICE_FILES) if (VOICE_FILES.hasOwnProperty(name)) {
+        try { var el = initVoiceEl(name); if (el) { el.preload = 'metadata'; el.load(); } } catch (e) {}
+      }
     };
     document.addEventListener('click', primeVoice, true);
   }
 
   function stopVoiceSprite() {
     if (spriteTimer) { window.clearInterval(spriteTimer); spriteTimer = null; }
-    spriteEnd = 0; spriteSeekPending = false;
+    spriteEnd = 0; spriteSeekPending = false; praisePlaying = false; queuedRec = null;
     try { if (voiceEl && !voiceEl.paused) voiceEl.pause(); } catch (e) {}
+  }
+
+  function finishSprite() {
+    var next = queuedRec;
+    stopVoiceSprite();
+    if (next && state.voice) playRecorded(next);
   }
 
   function startSpriteWatch() {
@@ -346,17 +510,49 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
         if (spriteSeekPending && voiceEl && !voiceEl.paused && !voiceEl.error) {
           if (voiceEl.readyState < 1) return;
           var ct = voiceEl.currentTime;
-          if (ct < spriteStart - 1 || ct >= spriteEnd) {
+          if (ct < spriteStart - 0.3 || ct >= spriteEnd) {
             if (!voiceEl.seeking) voiceEl.currentTime = spriteStart;
             return;
           }
           spriteSeekPending = false;
         }
-        if (!voiceEl || voiceEl.error || voiceEl.paused || voiceEl.currentTime >= spriteEnd) {
-          stopVoiceSprite();
-        }
+        if (!voiceEl || voiceEl.error || voiceEl.paused || voiceEl.currentTime >= spriteEnd) finishSprite();
       } catch (e) { stopVoiceSprite(); }
-    }, 120);
+    }, 60);
+  }
+
+  // Sadece dosya hazirsa (ya da iOS 8'de) calar; calamazsa false doner.
+  function playSprite(name, seg) {
+    var el = initVoiceEl(name);
+    if (!el) return false;
+    var ready = el.readyState >= 1;
+    if (!ready && !isIOS8) return false;
+    try {
+      voiceEl = el;
+      if (ready) el.currentTime = seg[0];
+      spriteStart = seg[0]; spriteEnd = seg[1];
+      spriteSeekPending = isIOS8;
+      el.play();
+      startSpriteWatch();
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // Icinde degisen sayilar olan cumleler icin genel kaydi sec.
+  function recordedKey(text) {
+    if (/\u015fer sayal\u0131m\./.test(text) || /^Say\u0131 \u00f6r\u00fcnt\u00fcs\u00fcne/.test(text)) return 'S\u0131radaki say\u0131 hangisi?';
+    if (/toplam ka\u00e7 eder\?$/.test(text)) return 'Hepsi toplam ka\u00e7 tane eder?';
+    if (/^\d+ ile ka\u00e7\u0131 toplarsak/.test(text)) return 'Ka\u00e7 tane daha laz\u0131m?';
+    if (/tanesi u\u00e7tu\. Ka\u00e7 tane kald\u0131\?$/.test(text)) return 'Baz\u0131lar\u0131 u\u00e7tu. Ka\u00e7 tane kald\u0131?';
+    if (/^Merhaba! Ben /.test(text)) return 'Merhaba! Maceraya haz\u0131r m\u0131s\u0131n?';
+    return text;
+  }
+
+  function playRecorded(text) {
+    if (praisePlaying && spriteTimer) { queuedRec = text; return; }
+    var key = recordedKey(text), file = REC_CLIPS.sayilar.hasOwnProperty(key) ? 'sayilar' : 'sorular';
+    stopVoiceSprite();
+    if (REC_CLIPS[file].hasOwnProperty(key)) playSprite(file, REC_CLIPS[file][key]);
   }
 
   function playVoiceClip(clipKey, fallbackText, fallbackLang, forceSpeak) {
@@ -364,22 +560,11 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     var seg = VOICE_SPRITES[clipKey];
     stopVoiceSprite();
     try { if (synthApi && (synthApi.speaking || synthApi.pending)) synthApi.cancel(); } catch (e0) {}
-    if (seg) {
-      var el = initVoiceEl();
-      var ready = el && el.readyState >= 1;
-      if (el && (ready || voiceReady || isIOS8)) {
-        try {
-          if (ready) { voiceReady = true; el.currentTime = seg[0]; }
-          spriteStart = seg[0]; spriteEnd = seg[1];
-          spriteSeekPending = isIOS8 || !ready;
-          el.play();
-          startSpriteWatch();
-          return;
-        } catch (e) {}
-      } else if (el && forceSpeak && !isIOS8) {
-        try { el.load(); } catch (e2) {}
-      }
+    if (seg && playSprite('masal', seg)) {
+      praisePlaying = isIOS8 && /^v_(praise|levelup)/.test(clipKey);
+      return;
     }
+    if (seg && forceSpeak) { try { initVoiceEl('masal').load(); } catch (e2) {} }
     if (fallbackText) speakText(fallbackText, fallbackLang || 'tr-TR', forceSpeak);
   }
 
@@ -439,7 +624,9 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
 
   function speakText(text, langCode, forceSpeak) {
     if (!state.voice && !forceSpeak) return;
-    if (!text || !synthApi) return;
+    if (!text) return;
+    if (isIOS8) { playRecorded(String(text)); return; }
+    if (!synthApi) return;
     stopVoiceSprite();
     try {
       if (window.SpeechSynthesisUtterance) {
@@ -934,7 +1121,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     $('mainView').innerHTML = '' +
       '<div class="chest-bar-wrap" id="chestBar">' + renderChestBar(q.isEng, q.theme, q.tier) + '</div>' +
       bannerHtml +
-      '<div class="q-header"><div id="qBuddy" class="q-buddy" onclick="window.UZM.pokeBuddy()">' + buddyPhoto(state.buddy) + '</div><div class="q-bubble">' + q.prompt + subHtml + '</div>' + (synthApi ? '<span class="speak-btn" title="Tekrar Dinle" onclick="window.UZM.readPrompt()">&#128266;</span>' : '') + '</div>' +
+      '<div class="q-header"><div id="qBuddy" class="q-buddy" onclick="window.UZM.pokeBuddy()">' + buddyPhoto(state.buddy) + '</div><div class="q-bubble">' + q.prompt + subHtml + '</div><span class="speak-btn" title="Tekrar Dinle" onclick="window.UZM.readPrompt()">&#128266;</span></div>' +
       '<div class="stage-box">' + stageHtml + '</div>' +
       '<div class="answers-wrap">' + ansHtml + '</div>' +
       '<div id="feedbackBar" class="feedback-bar"></div>';
@@ -1090,7 +1277,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     openStory: function() { openStoryModal(false); },
     readStory: function() { var ch = getCurrentChapter(); playVoiceClip('v_story' + (ch.id + 1), ch.title + '. ' + ch.fullText, 'tr-TR', true); },
     tapItem: tapItem, checkAnswer: checkAnswer, openAlbum: openStickerAlbum, openReport: openParentReport, closeModal: closeModal, pokeBuddy: pokeBuddy,
-    readPrompt: function() { if (state.currentQ) speakText(state.currentQ.speak || state.currentQ.prompt, state.currentQ.isEng ? 'en-US' : 'tr-TR', true); }
+    readPrompt: function() { stopVoiceSprite(); if (state.currentQ) speakText(state.currentQ.speak || state.currentQ.prompt, state.currentQ.isEng ? 'en-US' : 'tr-TR', true); }
   };
 
   loadState();
