@@ -12,9 +12,30 @@
   <title>Unicorn &amp; Hyrule Akademi (MEB)</title>
   <style type="text/css">
 * { -webkit-box-sizing: border-box; box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', 'Trebuchet MS', Arial, sans-serif; color: #361d5c; background-color: #d9eeff; background-image: -webkit-linear-gradient(180deg, #b8e4ff 0%, #e7d9ff 45%, #ffd9ef 80%, #d8f8d8 100%); background-image: linear-gradient(180deg, #b8e4ff 0%, #e7d9ff 45%, #ffd9ef 80%, #d8f8d8 100%); background-attachment: fixed; overflow-x: hidden; }
-.scenery-bg { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.scenery-svg { position: absolute; bottom: 0; left: 0; width: 100%; height: auto; min-height: 210px; display: block; }
+html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', 'Trebuchet MS', Arial, sans-serif; color: #361d5c; background-color: #bfe6ff; background-image: url('bg-kingdom.jpg'); background-size: cover; background-position: center bottom; background-repeat: no-repeat; background-attachment: fixed; overflow-x: hidden; }
+.scenery-bg { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; pointer-events: none; overflow: hidden; background-color: rgba(255,250,240,0.16); }
+.hero-photo { width: 100%; height: 100%; display: block; -webkit-border-radius: 50%; border-radius: 50%; }
+.btn-story { background-color: #fef3c7; border-color: #d97706; color: #78350f; }
+.story-card { background-color: rgba(255,251,235,0.96); border: 3px solid #f59e0b; -webkit-border-radius: 20px; border-radius: 20px; padding: 10px 12px; margin: 10px 0 4px 0; text-align: left; overflow: hidden; -webkit-box-shadow: 0 4px 0 #d97706; box-shadow: 0 4px 0 #d97706; }
+.story-thumb { float: left; width: 68px; height: 68px; margin-right: 12px; -webkit-border-radius: 16px; border-radius: 16px; overflow: hidden; border: 3px solid #f59e0b; background-color: #fef3c7; }
+.story-thumb img { width: 100%; height: 100%; display: block; }
+.story-body { overflow: hidden; }
+.story-ch-tag { display: inline-block; background-color: #f59e0b; color: #ffffff; font-size: 11px; font-weight: bold; padding: 2px 8px; -webkit-border-radius: 10px; border-radius: 10px; margin-bottom: 3px; }
+.story-ch-title { font-size: 16px; font-weight: bold; color: #78350f; margin: 0 0 3px 0; }
+.story-ch-text { font-size: 13px; color: #4c1d95; margin: 0 0 6px 0; line-height: 1.35; }
+.story-prog-wrap { background-color: #fde68a; height: 11px; -webkit-border-radius: 8px; border-radius: 8px; overflow: hidden; margin-bottom: 5px; border: 1px solid #f59e0b; }
+.story-prog-fill { height: 100%; background-color: #10b981; -webkit-border-radius: 8px; border-radius: 8px; }
+.story-foot { font-size: 12px; font-weight: bold; color: #92400e; }
+.story-listen-btn { float: right; background-color: #8b5cf6; color: #ffffff; border: 2px solid #6d28d9; border-bottom-width: 3px; -webkit-border-radius: 12px; border-radius: 12px; padding: 4px 10px; font-size: 12px; font-weight: bold; font-family: inherit; cursor: pointer; }
+.story-modal-img { width: 190px; height: 190px; -webkit-border-radius: 22px; border-radius: 22px; border: 4px solid #f59e0b; margin: 8px auto 10px auto; display: block; -webkit-box-shadow: 0 6px 14px rgba(88,28,135,0.25); box-shadow: 0 6px 14px rgba(88,28,135,0.25); }
+.story-modal-wide { width: 100%; max-width: 330px; height: auto; -webkit-border-radius: 18px; border-radius: 18px; border: 4px solid #f59e0b; margin: 8px auto 10px auto; display: block; }
+.story-modal-text { font-size: 16px; line-height: 1.48; color: #3b1d60; background-color: #fffbeb; border: 2px solid #fcd34d; -webkit-border-radius: 16px; border-radius: 16px; padding: 11px 13px; margin: 8px 0 12px 0; text-align: left; }
+.tier-pill { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 3px 9px; -webkit-border-radius: 12px; border-radius: 12px; background-color: #fef3c7; border: 2px solid #f59e0b; color: #92400e; font-size: 13px; font-weight: bold; }
+.tier-up-banner { background-color: #fef08a; border: 2px solid #eab308; color: #854d0e; -webkit-border-radius: 14px; border-radius: 14px; padding: 5px 10px; margin: 0 0 8px 0; font-size: 14px; font-weight: bold; text-align: center; }
+.buddy-choice img { width: 56px; height: 56px; display: block; margin: 0 auto 3px auto; -webkit-border-radius: 50%; border-radius: 50%; border: 2px solid #f59e0b; }
+.hero-mascot img { width: 76px; height: 76px; display: block; -webkit-border-radius: 50%; border-radius: 50%; border: 3px solid #f59e0b; -webkit-box-shadow: 0 4px 10px rgba(88,28,135,0.22); box-shadow: 0 4px 10px rgba(88,28,135,0.22); }
+.q-buddy { overflow: hidden; padding: 0 !important; border: 3px solid #f59e0b !important; -webkit-border-radius: 50% !important; border-radius: 50% !important; }
+.mini-buddy { overflow: hidden; padding: 0 !important; border: 3px solid #f59e0b !important; }
 .twinkle-star { position: absolute; color: #fff9c4; font-size: 18px; text-shadow: 0 0 8px #fde047; -webkit-animation: twinkle 2.8s ease-in-out infinite; animation: twinkle 2.8s ease-in-out infinite; }
 .tw-1 { top: 7%; left: 8%; font-size: 20px; }
 .tw-2 { top: 12%; left: 26%; font-size: 14px; -webkit-animation-delay: 0.7s; animation-delay: 0.7s; }
@@ -182,23 +203,6 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     <span class="twinkle-star tw-2">&#10022;</span>
     <span class="twinkle-star tw-3">&#10022;</span>
     <span class="twinkle-star tw-4">&#10022;</span>
-    <svg class="cloud-drift" viewBox="0 0 140 65" xmlns="http://www.w3.org/2000/svg"><circle cx="42" cy="38" r="20" fill="#ffffff"/><circle cx="70" cy="28" r="26" fill="#ffffff"/><circle cx="100" cy="38" r="19" fill="#ffffff"/><rect x="40" y="38" width="62" height="20" fill="#ffffff"/></svg>
-    <svg class="cloud-drift cloud-drift-2" viewBox="0 0 140 65" xmlns="http://www.w3.org/2000/svg"><circle cx="42" cy="38" r="20" fill="#ffffff"/><circle cx="70" cy="28" r="26" fill="#ffffff"/><circle cx="100" cy="38" r="19" fill="#ffffff"/><rect x="40" y="38" width="62" height="20" fill="#ffffff"/></svg>
-    <svg class="scenery-svg" viewBox="0 0 1200 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M180 250 A420 220 0 0 1 1020 250" fill="none" stroke="#fda4af" stroke-width="14" opacity="0.35"/>
-      <path d="M196 250 A404 206 0 0 1 1004 250" fill="none" stroke="#fde047" stroke-width="14" opacity="0.35"/>
-      <path d="M212 250 A388 192 0 0 1 988 250" fill="none" stroke="#86efac" stroke-width="14" opacity="0.35"/>
-      <path d="M228 250 A372 178 0 0 1 972 250" fill="none" stroke="#93c5fd" stroke-width="14" opacity="0.35"/>
-      <g opacity="0.55" fill="#c084fc">
-        <rect x="545" y="102" width="110" height="80"/>
-        <rect x="528" y="88" width="26" height="94"/><polygon points="524,88 541,52 558,88" fill="#f472b6"/>
-        <rect x="646" y="88" width="26" height="94"/><polygon points="642,88 659,52 676,88" fill="#f472b6"/>
-        <rect x="583" y="64" width="34" height="118"/><polygon points="577,64 600,22 623,64" fill="#fbbf24"/>
-        <path d="M588 182 L588 148 A12 12 0 0 1 612 148 L612 182 Z" fill="#fef08a"/>
-      </g>
-      <path d="M0 185 Q240 120 520 175 T1200 165 L1200 260 L0 260 Z" fill="#86efac" opacity="0.65"/>
-      <path d="M0 210 Q320 155 680 205 T1200 195 L1200 260 L0 260 Z" fill="#4ade80" opacity="0.55"/>
-    </svg>
   </div>
 
   <div class="app-wrap">
@@ -209,6 +213,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
         <span class="stat-badge">&#11088; <span id="starCount">0</span></span>
       </div>
       <div class="top-right">
+        <button class="pill-btn btn-story" onclick="window.UZM.openStory()">&#128214; Hikaye</button>
         <button class="pill-btn btn-chest" onclick="window.UZM.openAlbum()">&#127942; (<span id="stickerBadgeCount">0/16</span>)</button>
         <button class="pill-btn btn-stats" onclick="window.UZM.openReport()">&#128202; Gelişim</button>
         <button id="btnLevel" class="pill-btn btn-level" onclick="window.UZM.toggleLevel()">Seviye 1: Okul Öncesi</button>
@@ -234,6 +239,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     stars: 0, mathRight: 0, engRight: 0, streak: 0,
     buddy: 'unicorn', level: 'kolay', world: 'math',
     music: true, voice: true, stickers: [], skillHits: {},
+    tiers: {}, tierStreak: {}, tierMiss: {}, storySeen: 0, lastTierMsg: '',
     mode: 'home', locked: false, countedMap: {}, countedTotal: 0, currentQ: null
   };
 
@@ -253,6 +259,9 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
         if (typeof p.voice === 'boolean') state.voice = p.voice;
         if (p.stickers && p.stickers.length) state.stickers = p.stickers;
         if (p.skillHits) state.skillHits = p.skillHits;
+        if (p.tiers) state.tiers = p.tiers;
+        if (p.tierStreak) state.tierStreak = p.tierStreak;
+        if (typeof p.storySeen === 'number') state.storySeen = p.storySeen;
       }
     } catch (e) {}
   }
@@ -262,7 +271,8 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
         stars: state.stars, mathRight: state.mathRight, engRight: state.engRight, streak: state.streak,
         buddy: state.buddy, level: state.level, world: state.world, music: state.music, voice: state.voice,
-        stickers: state.stickers, skillHits: state.skillHits
+        stickers: state.stickers, skillHits: state.skillHits,
+        tiers: state.tiers, tierStreak: state.tierStreak, storySeen: state.storySeen
       }));
     } catch (e) {}
   }
@@ -514,9 +524,57 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     { id: 's_book', svg: 'w_book', name: 'Okul Kitabı' }, { id: 's_apple', svg: 'fd_apple', name: 'Red Apple' }
   ];
 
-  var PRAISES_TR = ['Harikasın! Süper yaptın!', 'Aferin! Çok akıllısın!', 'Şampiyon gibisin!', 'Bravo! Unicorn çok sevindi!'];
-  var PRAISES_EN = ['Great job!', 'Awesome! Well done!', 'You are a star!', 'Wonderful!'];
-  var ENCOURAGE_TR = ['Çok yaklaştın! Bir daha deneyelim.', 'Hadi tekrar bakalım, yapabilirsin!'];
+  var PRAISES_TR = ['Harikasın! Triforce parladı!', 'Aferin! Prenses Zelda çok sevindi!', 'Şampiyon gibisin! Link seni alkışlıyor!', 'Yahaha! Korok ve Unicorn çok mutlu!', 'Navi diyor ki: Hey, süpersin!'];
+  var PRAISES_EN = ['Great job! Triforce shines!', 'Awesome! Well done!', 'You are a Hyrule star!', 'Wonderful! Princess Zelda is proud!'];
+  var ENCOURAGE_TR = ['Çok yaklaştın! Birlikte bir daha bakalım.', 'Sorun değil kahraman, tekrar deneyebilirsin!'];
+
+  var BUDDY_IMGS = {
+    unicorn: 'hero-unicorn.jpg',
+    link: 'hero-knight.jpg',
+    zelda: 'hero-princess.jpg',
+    navi: 'hero-fairy.jpg',
+    korok: 'hero-fairy.jpg'
+  };
+  function buddyPhoto(id) {
+    var src = BUDDY_IMGS[id] || 'hero-unicorn.jpg';
+    return '<img class="hero-photo" src="' + src + '" alt="' + id + '" />';
+  }
+
+  var STORY_CHAPTERS = [
+    { id: 0, need: 0, nextNeed: 10, img: 'hero-unicorn.jpg', wide: false, tag: 'Bölüm 1 / 5', title: 'Kokiri Ormanı\'nın Uyanışı', shortDesc: 'Gölge Bulutu 3 Altın Triforce parçasını sakladı! Unicorn ve Link yola çıkıyor.', fullText: 'Bir zamanlar Hyrule ve Gökkuşağı Krallığı güneş gibi parlardı. Ama yaramaz Gölge Bulutu, 3 Altın Triforce parçasını gizledi! Kanatlı Unicorn, cesur orman şövalyesi Link ve ışıklı peri Navi seni seçti. Her doğru cevabınla bir yıldız parlayacak ve ilk 10 yıldızda Zora Şelalesi\'nin yolu açılacak!' },
+    { id: 1, need: 10, nextNeed: 25, img: 'hero-princess.jpg', wide: false, tag: 'Bölüm 2 / 5', title: 'Zora Şelalesi ve Bilgelik Kristali', shortDesc: '10 yıldızla ormanın sisi dağıldı! Prenses Zelda Bilgelik Parçası\'nı koruyor.', fullText: 'Harikasın küçük kahraman! 10 yıldız topladın ve Kokiri Ormanı\'ndaki sis tamamen dağıldı! Prenses Zelda seni Zora Şelalesi\'nin başında karşılıyor. Elindeki altın Bilgelik Kristali senin çözdüğün matematik ve İngilizce bilmeceleriyle güçleniyor. 25 yıldıza ulaşınca Cesaret Kılıcı uyanacak!' },
+    { id: 2, need: 25, nextNeed: 45, img: 'hero-knight.jpg', wide: false, tag: 'Bölüm 3 / 5', title: 'Yıldız Kılıcı ve Cesaret Sınavı', shortDesc: 'Link\'in Yıldız Kılıcı parladı! Daha güçlü sorularla Cesaret Parçası\'nı kazan.', fullText: 'Müthişsin! 25 yıldıza ulaştın ve Link\'in Yıldız Kılıcı gökyüzü gibi parlamaya başladı! Artık görevler biraz daha heyecanlı ve güçlü olacak. Kalkanını kaldır, bilmeceleri çöz ve 45 yıldıza ulaşarak Orman Perileri\'nin gizli köprüsünü aç!' },
+    { id: 3, need: 45, nextNeed: 70, img: 'hero-fairy.jpg', wide: false, tag: 'Bölüm 4 / 5', title: 'Orman Perileri ve Gökkuşağı Köprüsü', shortDesc: 'Navi ve Korok gizli geçidi buldu! Hyrule Kalesi\'ne son adım kaldı.', fullText: 'Yahaha! Peri Navi ve sevimli orman ruhu Korok seni alkışlıyor! 45 yıldızın ışığıyla Hyrule Kalesi\'ne uzanan Gökkuşağı Köprüsü ortaya çıktı. Son 25 yıldızı da topladığında üç Altın Triforce parçası birleşecek ve krallık tamamen kurtulacak!' },
+    { id: 4, need: 70, nextNeed: 70, img: 'bg-kingdom.jpg', wide: true, tag: 'Bölüm 5 / 5 — FİNAL', title: 'Altın Triforce Şampiyonu!', shortDesc: 'Triforce birleşti! Hyrule ve Gökkuşağı Krallığı senin zekanla kurtuldu!', fullText: 'Tebrikler Efsanevi Şampiyon! 70 yıldızı tamamladın ve üç Altın Triforce parçası yeniden birleşti! Gölge Bulutu tamamen kayboldu, Hyrule Kalesi\'nin üzerinde dev bir gökkuşağı açtı. Unicorn, Prenses Zelda, Link, Navi ve Korok seninle gurur duyuyor. Yeni rekorlar için oynamaya devam edebilirsin!' }
+  ];
+
+  function getCurrentChapter() {
+    var ch = STORY_CHAPTERS[0];
+    for (var i = 0; i < STORY_CHAPTERS.length; i++) {
+      if (state.stars >= STORY_CHAPTERS[i].need) ch = STORY_CHAPTERS[i];
+    }
+    return ch;
+  }
+
+  function getBaseTier() {
+    return state.level === 'kolay' ? 1 : (state.level === 'ileri' ? 2 : 3);
+  }
+
+  function getTier(gameId) {
+    var key = gameId || state.mode || 'm_count';
+    var base = getBaseTier();
+    var saved = state.tiers[key];
+    if (typeof saved !== 'number' || saved < 1) saved = base;
+    if (saved < base) saved = base;
+    if (saved > 5) saved = 5;
+    return saved;
+  }
+
+  function tierStarsText(t) {
+    var out = '';
+    for (var i = 1; i <= 5; i++) out += (i <= t ? '&#9733;' : '&#9734;');
+    return out;
+  }
 
   function $(id) { return document.getElementById(id); }
   function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
@@ -543,7 +601,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
 
   function updateTopBar() {
     $('starCount').innerHTML = state.stars;
-    $('miniBuddy').innerHTML = SVGS[state.buddy] || SVGS.unicorn;
+    $('miniBuddy').innerHTML = buddyPhoto(state.buddy);
     $('btnLevel').innerHTML = 'Seviye ' + LEVEL_NAMES[state.level];
     $('btnMusic').innerHTML = state.music ? '&#127925; Müzik' : '&#128263; Müzik';
     $('btnMusic').className = state.music ? 'pill-btn btn-music' : 'pill-btn btn-music btn-off';
@@ -553,45 +611,64 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     $('stickerBadgeCount').innerHTML = state.stickers.length + '/' + STICKER_CATALOG.length;
   }
 
-  function renderChestBar(isEng, themeLabel) {
+  function renderChestBar(isEng, themeLabel, gameTier) {
     var html = '<div class="chest-dots">';
     for (var i = 0; i < 5; i++) html += '<span class="' + (i < state.streak ? 'chest-dot filled' : 'chest-dot') + '">' + (i < state.streak ? '&#9733;' : '') + '</span>';
     html += '</div><span class="chest-mini-icon">' + SVGS.chest + '</span><span class="chest-label">' + state.streak + '/5</span>';
     html += '<span class="mode-pill' + (isEng ? ' eng' : '') + '">' + (themeLabel || (isEng ? 'MEB English' : 'MEB Matematik')) + '</span>';
+    if (gameTier) html += '<span class="tier-pill">Zorluk ' + tierStarsText(gameTier) + '</span>';
     return html;
   }
 
   function renderHome() {
-    state.mode = 'home'; state.locked = false; updateTopBar();
+    state.mode = 'home'; state.locked = false; state.lastTierMsg = ''; updateTopBar();
     var buddyHtml = '';
     for (var i = 0; i < BUDDIES.length; i++) {
       var b = BUDDIES[i];
-      buddyHtml += '<div class="' + (b.id === state.buddy ? 'buddy-choice active' : 'buddy-choice') + '" onclick="window.UZM.setBuddy(\'' + b.id + '\')">' + SVGS[b.id] + '<span class="buddy-label">' + b.name + '</span></div>';
+      buddyHtml += '<div class="' + (b.id === state.buddy ? 'buddy-choice active' : 'buddy-choice') + '" onclick="window.UZM.setBuddy(\'' + b.id + '\')">' + buddyPhoto(b.id) + '<span class="buddy-label">' + b.name + '</span></div>';
     }
+    var ch = getCurrentChapter();
+    var pct = ch.id >= 4 ? 100 : Math.min(100, Math.round(((state.stars - ch.need) / (ch.nextNeed - ch.need)) * 100));
+    if (pct < 8 && ch.id < 4) pct = 8;
+    var remStars = ch.id >= 4 ? 0 : Math.max(0, ch.nextNeed - state.stars);
+    var storyCardHtml = '' +
+      '<div class="story-card">' +
+        '<div class="story-thumb"><img src="' + ch.img + '" alt="Hyrule" /></div>' +
+        '<div class="story-body">' +
+          '<button class="story-listen-btn" onclick="window.UZM.openStory()">&#128266; Hikayeyi Dinle</button>' +
+          '<span class="story-ch-tag">' + ch.tag + '</span>' +
+          '<div class="story-ch-title">' + ch.title + '</div>' +
+          '<div class="story-ch-text">' + ch.shortDesc + '</div>' +
+          '<div class="story-prog-wrap"><div class="story-prog-fill" style="width:' + pct + '%;"></div></div>' +
+          '<div class="story-foot">' + (remStars > 0 ? ('Sonraki Hyrule bölümü için ' + remStars + ' yıldız kaldı!') : 'Altın Triforce tamamlandı! Efsanevi Şampiyon!') + '</div>' +
+        '</div>' +
+      '</div>';
+
     var tilesHtml = state.world === 'math'
-      ? '<div class="game-tile t-green" onclick="window.UZM.startGame(\'m_count\')"><div class="tile-icon">' + SVGS.rupee_green + '</div><div class="tile-title">Sayılar &amp; Sayma</div><div class="tile-desc">Tema 1-3: Sayılar &amp; Ritmik</div></div>' +
-        '<div class="game-tile t-pink" onclick="window.UZM.startGame(\'m_add\')"><div class="tile-icon">' + SVGS.unicorn + '</div><div class="tile-title">Sihirli Toplama</div><div class="tile-desc">Tema 4: İşlemler &amp; 10\'a Tamamla</div></div>' +
-        '<div class="game-tile t-blue" onclick="window.UZM.startGame(\'m_sub\')"><div class="tile-icon">' + SVGS.heart + '</div><div class="tile-title">Uçan Kalpler</div><div class="tile-desc">Tema 4: Günlük Çıkarma</div></div>' +
-        '<div class="game-tile t-gold" onclick="window.UZM.startGame(\'m_compare\')"><div class="tile-icon">' + SVGS.triforce + '</div><div class="tile-title">Karşılaştırma</div><div class="tile-desc">Tema 2: Çok/Az &amp; Büyük/Küçük</div></div>' +
-        '<div class="game-tile t-purple" onclick="window.UZM.startGame(\'m_pattern\')"><div class="tile-icon">' + SVGS.rainbow + '</div><div class="tile-title">Sihirli Örüntü</div><div class="tile-desc">Tema 4: Cebirsel Düşünme</div></div>' +
-        '<div class="game-tile t-orange" onclick="window.UZM.startGame(\'m_missing\')"><div class="tile-icon">' + SVGS.star + '</div><div class="tile-title">Sayı Köprüsü</div><div class="tile-desc">Tema 1-3: Önce &amp; Sonra</div></div>' +
-        '<div class="game-tile t-teal" onclick="window.UZM.startGame(\'m_shapes\')"><div class="tile-icon">' + SVGS.shape_triangle + '</div><div class="tile-title">Geometri &amp; Saat</div><div class="tile-desc">Tema 5-6: Şekiller &amp; Zaman</div></div>' +
-        '<div class="game-tile t-rose" onclick="window.UZM.startGame(\'m_data\')"><div class="tile-icon">' + SVGS.chart_icon + '</div><div class="tile-title">Hazine Grafiği</div><div class="tile-desc">Tema 7: Veri Okuma!</div></div>'
-      : '<div class="game-tile t-gold" onclick="window.UZM.startGame(\'e_t1\')"><div class="tile-icon">' + SVGS.w_school + '</div><div class="tile-title">1. School Life</div><div class="tile-desc">Okul Eşyaları &amp; Selamlaşma</div></div>' +
-        '<div class="game-tile t-pink" onclick="window.UZM.startGame(\'e_t2\')"><div class="tile-icon">' + SVGS.rainbow + '</div><div class="tile-title">2. Classroom Life</div><div class="tile-desc">Renkler &amp; 1-20 Sayılar</div></div>' +
-        '<div class="game-tile t-blue" onclick="window.UZM.startGame(\'e_t3\')"><div class="tile-icon">' + SVGS.w_sun + '</div><div class="tile-title">3. Personal Life</div><div class="tile-desc">Vücudumuz &amp; Hava Durumu</div></div>' +
-        '<div class="game-tile t-purple" onclick="window.UZM.startGame(\'e_t4\')"><div class="tile-icon">' + SVGS.f_mother + '</div><div class="tile-title">4. Family Life</div><div class="tile-desc">Aile Bireyleri (Mom, Dad)</div></div>' +
-        '<div class="game-tile t-green" onclick="window.UZM.startGame(\'e_t5\')"><div class="tile-icon">' + SVGS.an_cat + '</div><div class="tile-title">5. Homes &amp; Pets</div><div class="tile-desc">Evimiz &amp; Evcil Hayvanlar</div></div>' +
-        '<div class="game-tile t-rose" onclick="window.UZM.startGame(\'e_t6\')"><div class="tile-icon">' + SVGS.fd_apple + '</div><div class="tile-title">6. Food &amp; Phonics</div><div class="tile-desc">Yiyecekler &amp; İlk Harf Sesleri</div></div>';
+      ? '<div class="game-tile t-green" onclick="window.UZM.startGame(\'m_count\')"><div class="tile-icon">' + SVGS.rupee_green + '</div><div class="tile-title">Sayılar &amp; Sayma</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('m_count')) + ' &bull; Tema 1-3</div></div>' +
+        '<div class="game-tile t-pink" onclick="window.UZM.startGame(\'m_add\')"><div class="tile-icon">' + SVGS.unicorn + '</div><div class="tile-title">Sihirli Toplama</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('m_add')) + ' &bull; Tema 4</div></div>' +
+        '<div class="game-tile t-blue" onclick="window.UZM.startGame(\'m_sub\')"><div class="tile-icon">' + SVGS.heart + '</div><div class="tile-title">Uçan Kalpler</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('m_sub')) + ' &bull; Tema 4</div></div>' +
+        '<div class="game-tile t-gold" onclick="window.UZM.startGame(\'m_compare\')"><div class="tile-icon">' + SVGS.triforce + '</div><div class="tile-title">Karşılaştırma</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('m_compare')) + ' &bull; Tema 2</div></div>' +
+        '<div class="game-tile t-purple" onclick="window.UZM.startGame(\'m_pattern\')"><div class="tile-icon">' + SVGS.rainbow + '</div><div class="tile-title">Sihirli Örüntü</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('m_pattern')) + ' &bull; Tema 4</div></div>' +
+        '<div class="game-tile t-orange" onclick="window.UZM.startGame(\'m_missing\')"><div class="tile-icon">' + SVGS.star + '</div><div class="tile-title">Sayı Köprüsü</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('m_missing')) + ' &bull; Tema 1-3</div></div>' +
+        '<div class="game-tile t-teal" onclick="window.UZM.startGame(\'m_shapes\')"><div class="tile-icon">' + SVGS.shape_triangle + '</div><div class="tile-title">Geometri &amp; Saat</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('m_shapes')) + ' &bull; Tema 5-6</div></div>' +
+        '<div class="game-tile t-rose" onclick="window.UZM.startGame(\'m_data\')"><div class="tile-icon">' + SVGS.chart_icon + '</div><div class="tile-title">Hazine Grafiği</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('m_data')) + ' &bull; Tema 7</div></div>'
+      : '<div class="game-tile t-gold" onclick="window.UZM.startGame(\'e_t1\')"><div class="tile-icon">' + SVGS.w_school + '</div><div class="tile-title">1. School Life</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('e_t1')) + ' &bull; Okul</div></div>' +
+        '<div class="game-tile t-pink" onclick="window.UZM.startGame(\'e_t2\')"><div class="tile-icon">' + SVGS.rainbow + '</div><div class="tile-title">2. Classroom Life</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('e_t2')) + ' &bull; Renk &amp; Sayı</div></div>' +
+        '<div class="game-tile t-blue" onclick="window.UZM.startGame(\'e_t3\')"><div class="tile-icon">' + SVGS.w_sun + '</div><div class="tile-title">3. Personal Life</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('e_t3')) + ' &bull; Vücut &amp; Hava</div></div>' +
+        '<div class="game-tile t-purple" onclick="window.UZM.startGame(\'e_t4\')"><div class="tile-icon">' + SVGS.f_mother + '</div><div class="tile-title">4. Family Life</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('e_t4')) + ' &bull; Aile</div></div>' +
+        '<div class="game-tile t-green" onclick="window.UZM.startGame(\'e_t5\')"><div class="tile-icon">' + SVGS.an_cat + '</div><div class="tile-title">5. Homes &amp; Pets</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('e_t5')) + ' &bull; Ev &amp; Hayvan</div></div>' +
+        '<div class="game-tile t-rose" onclick="window.UZM.startGame(\'e_t6\')"><div class="tile-icon">' + SVGS.fd_apple + '</div><div class="tile-title">6. Food &amp; Phonics</div><div class="tile-desc">Zorluk ' + tierStarsText(getTier('e_t6')) + ' &bull; Yiyecek &amp; Harf</div></div>';
 
     $('mainView').innerHTML = '' +
       '<div class="hero-box">' +
-        '<div class="meb-badge">MEB Türkiye Yüzyılı Maarif Modeli (Okul Öncesi + İlkokul)</div>' +
+        '<div class="meb-badge">MEB Türkiye Yüzyılı Maarif Modeli &bull; Oynadıkça Zorlaşan Akıllı Akademi</div>' +
         '<div class="hero-top-row">' +
-          '<span class="hero-mascot">' + SVGS.unicorn + '</span>' +
-          '<div class="hero-title-wrap"><h1 class="hero-title">Unicorn &amp; Hyrule Akademi</h1><p class="hero-sub">Matematik (7 Tema) + İngilizce (6 Tema) Şampiyonluk Yolu!</p></div>' +
-          '<span class="hero-mascot">' + SVGS.zelda + '</span>' +
+          '<span class="hero-mascot">' + buddyPhoto('unicorn') + '</span>' +
+          '<div class="hero-title-wrap"><h1 class="hero-title">Unicorn &amp; Hyrule Akademi</h1><p class="hero-sub">Matematik (7 Tema) + İngilizce (6 Tema) &bull; Kayıp Triforce Serüveni</p></div>' +
+          '<span class="hero-mascot">' + buddyPhoto('zelda') + '</span>' +
         '</div>' +
+        storyCardHtml +
         '<div class="world-tabs">' +
           '<button class="world-tab' + (state.world === 'math' ? ' tab-math-on' : '') + '" onclick="window.UZM.setWorld(\'math\')">&#128142; Matematik (MEB)</button>' +
           '<button class="world-tab' + (state.world === 'eng' ? ' tab-eng-on' : '') + '" onclick="window.UZM.setWorld(\'eng\')">&#127752; English (MEB)</button>' +
@@ -604,105 +681,132 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
 
   function nextQuestion() {
     state.locked = false; state.countedMap = {}; state.countedTotal = 0;
-    var lv = state.level;
     var activeType = state.mode === 'quest'
       ? pickOne(['m_count','m_add','m_sub','m_compare','m_pattern','m_missing','m_shapes','m_data','e_t1','e_t2','e_t3','e_t4','e_t5','e_t6'])
       : state.mode;
+    var t = getTier(activeType);
     var q = null;
 
     if (activeType === 'm_count') {
-      if (lv === 'sampiyon') {
-        var step = pickOne([2, 5]), st = step === 2 ? randInt(1, 5) * 2 : 5, seq = [st, st+step, st+step*2, st+step*3];
-        q = { isEng: false, theme: 'Tema 1-3: Sayılar', skill: 'Mat Tema 1-3: Sayılar ve Nicelikler', type: 'm_missing', stones: seq, holeIdx: 3, answer: seq[3], choices: makeNumberChoices(seq[3], 2, 30), prompt: step + 'şer ritmik sayalım! Sıradaki sayı hangisi?', speak: step + 'şer sayalım. ' + seq[0] + ', ' + seq[1] + ', ' + seq[2] + ', sıradaki sayı hangisi?' };
+      if (t >= 4) {
+        var step = t === 4 ? 2 : pickOne([5, 10]);
+        var st = step === 2 ? randInt(1, 6) * 2 : (step === 5 ? randInt(1, 4) * 5 : randInt(1, 4) * 10);
+        var seq = [st, st + step, st + step * 2, st + step * 3];
+        q = { isEng: false, theme: 'Tema 1-3: Ritmik Sayma', skill: 'Mat Tema 1-3: Sayılar ve Nicelikler', type: 'm_missing', stones: seq, holeIdx: 3, answer: seq[3], choices: makeNumberChoices(seq[3], 2, 80), prompt: step + 'şer ritmik sayalım! Sıradaki taş hangisi?', speak: step + 'şer sayalım. ' + seq[0] + ', ' + seq[1] + ', ' + seq[2] + ', sıradaki sayı hangisi?' };
       } else {
-        var obj = pickOne(OBJECT_POOL), n = lv === 'kolay' ? randInt(2, 9) : randInt(6, 16);
-        q = { isEng: false, theme: 'Tema 1-3: Sayılar', skill: 'Mat Tema 1-3: Sayılar ve Nicelikler', type: 'm_count', obj: obj, answer: n, choices: makeNumberChoices(n, 1, lv === 'kolay' ? 10 : 20), prompt: 'Kaç tane ' + obj.name + ' var?', speak: 'Kaç tane ' + obj.name + ' var?' };
+        var obj = pickOne(OBJECT_POOL);
+        var n = t === 1 ? randInt(2, 6) : (t === 2 ? randInt(5, 10) : randInt(9, 16));
+        q = { isEng: false, theme: 'Tema 1-3: Sayılar', skill: 'Mat Tema 1-3: Sayılar ve Nicelikler', type: 'm_count', obj: obj, answer: n, choices: makeNumberChoices(n, 1, t === 1 ? 8 : (t === 2 ? 12 : 20)), prompt: 'Kaç tane ' + obj.name + ' var?', speak: 'Kaç tane ' + obj.name + ' var?' };
       }
     } else if (activeType === 'm_add') {
       var objA = pickOne(OBJECT_POOL);
-      if (lv === 'sampiyon') {
-        var first = randInt(2, 8), miss = 10 - first;
-        q = { isEng: false, theme: 'Tema 4: İşlemler', skill: 'Mat Tema 4: İşlemler ve Cebirsel Düşünme', type: 'm_add_miss', obj: objA, a: first, target: 10, answer: miss, choices: makeNumberChoices(miss, 1, 9), prompt: first + ' taneyi 10 yapmak için kaç tane daha lazım?', speak: first + ' ile kaçı toplarsak 10 eder?' };
+      if (t >= 4) {
+        var tgt = t === 4 ? 10 : pickOne([12, 15, 20]);
+        var first = randInt(2, tgt - 2), miss = tgt - first;
+        q = { isEng: false, theme: 'Tema 4: Tamamlama', skill: 'Mat Tema 4: İşlemler ve Cebirsel Düşünme', type: 'm_add_miss', obj: objA, a: first, target: tgt, answer: miss, choices: makeNumberChoices(miss, 1, tgt - 1), prompt: first + ' taneyi ' + tgt + ' yapmak için kaç tane daha lazım?', speak: first + ' ile kaçı toplarsak ' + tgt + ' eder?' };
       } else {
-        var a = lv === 'kolay' ? randInt(1, 5) : randInt(3, 9), b = lv === 'kolay' ? randInt(1, 5) : randInt(2, 8);
-        q = { isEng: false, theme: 'Tema 4: İşlemler', skill: 'Mat Tema 4: İşlemler ve Cebirsel Düşünme', type: 'm_add', obj: objA, a: a, b: b, answer: a + b, choices: makeNumberChoices(a + b, 2, lv === 'kolay' ? 10 : 18), prompt: 'Unicorn ' + a + ' tane, Link ' + b + ' tane buldu. Toplam kaç ' + objA.name + ' oldu?', speak: a + ' ile ' + b + ' toplam kaç eder?' };
+        var a = t === 1 ? randInt(1, 3) : (t === 2 ? randInt(2, 5) : randInt(4, 9));
+        var b = t === 1 ? randInt(1, 3) : (t === 2 ? randInt(2, 5) : randInt(3, 8));
+        q = { isEng: false, theme: 'Tema 4: İşlemler', skill: 'Mat Tema 4: İşlemler ve Cebirsel Düşünme', type: 'm_add', obj: objA, a: a, b: b, answer: a + b, choices: makeNumberChoices(a + b, 2, t === 1 ? 8 : (t === 2 ? 12 : 18)), prompt: 'Unicorn ' + a + ' tane, Link ' + b + ' tane buldu. Toplam kaç ' + objA.name + ' oldu?', speak: a + ' ile ' + b + ' toplam kaç eder?' };
       }
     } else if (activeType === 'm_sub') {
       var objS = pickOne([{ id: 'heart', name: 'Kalp' }, { id: 'star', name: 'Yıldız' }, { id: 'rupee_pink', name: 'Pembe Rupi' }]);
-      var total = lv === 'kolay' ? randInt(3, 8) : (lv === 'ileri' ? randInt(6, 13) : randInt(10, 18)), take = randInt(1, total - 1), rem = total - take;
-      q = { isEng: false, theme: 'Tema 4: İşlemler', skill: 'Mat Tema 4: İşlemler ve Cebirsel Düşünme', type: 'm_sub', obj: objS, total: total, take: take, answer: rem, choices: makeNumberChoices(rem, 1, total), prompt: total + ' ' + objS.name + ' vardı, ' + take + ' tanesi uçtu. Kaç tane kaldı?', speak: total + ' ' + objS.name + ' vardı, ' + take + ' tanesi uçtu. Kaç tane kaldı?' };
+      var total = t === 1 ? randInt(3, 6) : (t === 2 ? randInt(6, 10) : (t === 3 ? randInt(9, 14) : (t === 4 ? randInt(12, 18) : randInt(15, 20))));
+      var take = randInt(1, Math.min(total - 1, t <= 2 ? 4 : 9)), rem = total - take;
+      q = { isEng: false, theme: 'Tema 4: Çıkarma', skill: 'Mat Tema 4: İşlemler ve Cebirsel Düşünme', type: 'm_sub', obj: objS, total: total, take: take, answer: rem, choices: makeNumberChoices(rem, 1, total), prompt: total + ' ' + objS.name + ' vardı, ' + take + ' tanesi uçtu. Kaç tane kaldı?', speak: total + ' ' + objS.name + ' vardı, ' + take + ' tanesi uçtu. Kaç tane kaldı?' };
     } else if (activeType === 'm_compare') {
-      var askMore = lv === 'kolay' ? true : (randInt(0, 1) === 1);
-      if (lv === 'sampiyon') {
-        var a1 = randInt(2, 7), a2 = randInt(1, 5), b1 = randInt(2, 7), b2 = randInt(1, 5);
-        while (a1 + a2 === b1 + b2) b2 = randInt(1, 6);
-        q = { isEng: false, theme: 'Tema 2: Karşılaştırma', skill: 'Mat Tema 1-3: Sayılar ve Nicelikler', type: 'm_compare_expr', leftText: a1 + ' + ' + a2, rightText: b1 + ' + ' + b2, answer: askMore ? ((a1+a2)>(b1+b2)?'left':'right') : ((a1+a2)<(b1+b2)?'left':'right'), prompt: askMore ? 'Hangi işlemin sonucu DAHA BÜYÜK?' : 'Hangi işlemin sonucu DAHA KÜÇÜK?', speak: askMore ? 'Hangi işlemin sonucu daha büyük?' : 'Hangi işlemin sonucu daha küçük?' };
+      var askMore = t === 1 ? true : (randInt(0, 1) === 1);
+      if (t >= 4) {
+        var a1 = randInt(2, t === 4 ? 6 : 9), a2 = randInt(1, t === 4 ? 4 : 7);
+        var b1 = randInt(2, t === 4 ? 6 : 9), b2 = randInt(1, t === 4 ? 4 : 7);
+        while (a1 + a2 === b1 + b2) b2 = randInt(1, 8);
+        var rText = t === 4 ? String(b1 + b2) : (b1 + ' + ' + b2);
+        q = { isEng: false, theme: 'Tema 2: Karşılaştırma', skill: 'Mat Tema 1-3: Sayılar ve Nicelikler', type: 'm_compare_expr', leftText: a1 + ' + ' + a2, rightText: rText, answer: askMore ? ((a1+a2)>(b1+b2)?'left':'right') : ((a1+a2)<(b1+b2)?'left':'right'), prompt: askMore ? 'Hangi kartın değeri DAHA BÜYÜK?' : 'Hangi kartın değeri DAHA KÜÇÜK?', speak: askMore ? 'Hangi kartın değeri daha büyük?' : 'Hangi kartın değeri daha küçük?' };
       } else {
-        var objC = pickOne(OBJECT_POOL), maxC = lv === 'kolay' ? 8 : 14, lN = randInt(1, maxC), rN = randInt(1, maxC);
+        var objC = pickOne(OBJECT_POOL), maxC = t === 1 ? 6 : (t === 2 ? 10 : 15), lN = randInt(1, maxC), rN = randInt(1, maxC);
         while (rN === lN) rN = randInt(1, maxC);
         q = { isEng: false, theme: 'Tema 2: Karşılaştırma', skill: 'Mat Tema 1-3: Sayılar ve Nicelikler', type: 'm_compare', obj: objC, leftN: lN, rightN: rN, answer: askMore ? (lN>rN?'left':'right') : (lN<rN?'left':'right'), prompt: askMore ? 'Hangi bulutta DAHA ÇOK ' + objC.name + ' var?' : 'Hangi bulutta DAHA AZ ' + objC.name + ' var?', speak: askMore ? 'Hangi bulutta daha çok ' + objC.name + ' var?' : 'Hangi bulutta daha az ' + objC.name + ' var?' };
       }
     } else if (activeType === 'm_pattern') {
-      var pool = shuffle(OBJECT_POOL), pA = pool[0], pB = pool[1], pC = pool[2], seqP, ansP;
-      if (lv === 'kolay') { seqP = [pA, pB, pA, pB]; ansP = pA; }
-      else if (lv === 'ileri') { seqP = [pA, pA, pB, pA, pA]; ansP = pB; }
-      else { seqP = [pA, pB, pC, pA, pB]; ansP = pC; }
-      q = { isEng: false, theme: 'Tema 4: Örüntü', skill: 'Mat Tema 4: İşlemler ve Cebirsel Düşünme', type: 'm_pattern', seq: seqP, answer: ansP.id, choices: shuffle([pA, pB, pC]), prompt: 'Sihirli örüntüde soru işaretine hangisi gelmeli?', speak: 'Sihirli örüntüde soru işaretine hangisi gelmeli?' };
-    } else if (activeType === 'm_missing') {
-      var startM = lv === 'kolay' ? randInt(1, 7) : (lv === 'ileri' ? randInt(6, 17) : randInt(15, 45));
-      var stones = [startM, startM+1, startM+2, startM+3], holeIdx = randInt(1, 3);
-      q = { isEng: false, theme: 'Tema 1-3: Sayı Sırası', skill: 'Mat Tema 1-3: Sayılar ve Nicelikler', type: 'm_missing', stones: stones, holeIdx: holeIdx, answer: stones[holeIdx], choices: makeNumberChoices(stones[holeIdx], 1, 50), prompt: 'Köprüdeki kayıp sayı hangisi?', speak: 'Köprüdeki kayıp sayı hangisi?' };
-    } else if (activeType === 'm_shapes') {
-      if (lv !== 'kolay' && randInt(0, 1) === 1) {
-        var hr = randInt(1, 12), isHalf = lv === 'sampiyon' ? (randInt(0, 1) === 1) : false, lbl = isHalf ? (hr + ':30') : (hr + ':00'), optsC = [lbl], g = 0;
-        while (optsC.length < 4 && g < 50) { g++; var fh = randInt(1, 12), fl = isHalf ? (fh + ':30') : (fh + ':00'); if (!arrayHas(optsC, fl)) optsC.push(fl); }
-        q = { isEng: false, theme: 'Tema 5-6: Geometri & Zaman', skill: 'Mat Tema 5-6: Nesnelerin Geometrisi', type: 'm_clock', hour: hr, isHalf: isHalf, answer: lbl, choices: shuffle(optsC), prompt: 'Sihirli saat kaçı gösteriyor?', speak: 'Sihirli saat kaçı gösteriyor?' };
+      if (t >= 4) {
+        var pStep = t === 4 ? 2 : pickOne([3, 5]);
+        var pSt = randInt(1, 5) * pStep;
+        var pNums = [pSt, pSt + pStep, pSt + pStep * 2, pSt + pStep * 3];
+        q = { isEng: false, theme: 'Tema 4: Sayı Örüntüsü', skill: 'Mat Tema 4: İşlemler ve Cebirsel Düşünme', type: 'm_missing', stones: pNums, holeIdx: 3, answer: pNums[3], choices: makeNumberChoices(pNums[3], 2, 60), prompt: 'Sayı örüntüsünde sıradaki sayı hangisi?', speak: 'Sayı örüntüsüne bak. ' + pNums[0] + ', ' + pNums[1] + ', ' + pNums[2] + ', sıradaki sayı hangisi?' };
       } else {
-        var sPool = shuffle(SHAPES_POOL), targetS = sPool[0], isClue = lv === 'sampiyon';
-        q = { isEng: false, theme: 'Tema 5-6: Geometri', skill: 'Mat Tema 5-6: Nesnelerin Geometrisi', type: 'm_shapes', target: targetS, answer: targetS.id, choices: shuffle([sPool[0], sPool[1], sPool[2]]), prompt: isClue ? targetS.clue : 'Hangisi ' + targetS.name + ' şekli?', speak: isClue ? targetS.clue : 'Hangisi ' + targetS.name + ' şekli?' };
+        var pool = shuffle(OBJECT_POOL), pA = pool[0], pB = pool[1], pC = pool[2], seqP, ansP;
+        if (t === 1) { seqP = [pA, pB, pA, pB]; ansP = pA; }
+        else if (t === 2) { seqP = [pA, pA, pB, pA, pA]; ansP = pB; }
+        else { seqP = [pA, pB, pC, pA, pB]; ansP = pC; }
+        q = { isEng: false, theme: 'Tema 4: Örüntü', skill: 'Mat Tema 4: İşlemler ve Cebirsel Düşünme', type: 'm_pattern', seq: seqP, answer: ansP.id, choices: shuffle([pA, pB, pC]), prompt: 'Sihirli örüntüde soru işaretine hangisi gelmeli?', speak: 'Sihirli örüntüde soru işaretine hangisi gelmeli?' };
+      }
+    } else if (activeType === 'm_missing') {
+      var stepM = t <= 3 ? 1 : (t === 4 ? 2 : 5);
+      var startM = t === 1 ? randInt(1, 6) : (t === 2 ? randInt(7, 16) : (t === 3 ? randInt(18, 42) : (t === 4 ? randInt(2, 15) * 2 : randInt(2, 15) * 5)));
+      var stones = [startM, startM + stepM, startM + stepM * 2, startM + stepM * 3], holeIdx = randInt(1, 3);
+      q = { isEng: false, theme: 'Tema 1-3: Sayı Köprüsü', skill: 'Mat Tema 1-3: Sayılar ve Nicelikler', type: 'm_missing', stones: stones, holeIdx: holeIdx, answer: stones[holeIdx], choices: makeNumberChoices(stones[holeIdx], 1, 100), prompt: 'Gökkuşağı köprüsündeki kayıp sayı hangisi?', speak: 'Köprüdeki kayıp sayı hangisi?' };
+    } else if (activeType === 'm_shapes') {
+      if (t >= 3 && (t >= 4 || randInt(0, 1) === 1)) {
+        var hr = randInt(1, 12), isHalf = t >= 4 ? (randInt(0, 1) === 1) : false, lbl = isHalf ? (hr + ':30') : (hr + ':00'), optsC = [lbl], g = 0;
+        while (optsC.length < 4 && g < 50) { g++; var fh = randInt(1, 12), fl = isHalf ? (fh + ':30') : (fh + ':00'); if (!arrayHas(optsC, fl)) optsC.push(fl); }
+        q = { isEng: false, theme: 'Tema 5-6: Geometri & Zaman', skill: 'Mat Tema 5-6: Nesnelerin Geometrisi', type: 'm_clock', hour: hr, isHalf: isHalf, answer: lbl, choices: shuffle(optsC), prompt: 'Hyrule saati kaçı gösteriyor?', speak: 'Hyrule saati kaçı gösteriyor?' };
+      } else {
+        var sPool = shuffle(SHAPES_POOL), targetS = sPool[0], isClue = t >= 2;
+        q = { isEng: false, theme: 'Tema 5-6: Geometri', skill: 'Mat Tema 5-6: Nesnelerin Geometrisi', type: 'm_shapes', target: targetS, hideName: isClue, answer: targetS.id, choices: shuffle([sPool[0], sPool[1], sPool[2]]), prompt: isClue ? targetS.clue : 'Hangisi ' + targetS.name + ' şekli?', speak: isClue ? targetS.clue : 'Hangisi ' + targetS.name + ' şekli?' };
       }
     } else if (activeType === 'm_data') {
       var dItems = shuffle([{ id: 'rupee_green', name: 'Rupi' }, { id: 'heart', name: 'Kalp' }, { id: 'star', name: 'Yıldız' }]);
       var counts = shuffle([randInt(1, 2), 3, randInt(4, 5)]);
       var cols = [{ item: dItems[0], cnt: counts[0] }, { item: dItems[1], cnt: counts[1] }, { item: dItems[2], cnt: counts[2] }];
-      if (randInt(0, 1) === 0) {
-        var maxCol = cols[0]; if (cols[1].cnt > maxCol.cnt) maxCol = cols[1]; if (cols[2].cnt > maxCol.cnt) maxCol = cols[2];
+      var maxCol = cols[0], minCol = cols[0];
+      for (var ci = 1; ci < 3; ci++) { if (cols[ci].cnt > maxCol.cnt) maxCol = cols[ci]; if (cols[ci].cnt < minCol.cnt) minCol = cols[ci]; }
+      if (t === 1) {
         q = { isEng: false, theme: 'Tema 7: Veri Okuma', skill: 'Mat Tema 7: Veriye Dayalı Araştırma', type: 'm_data_which', cols: cols, answer: maxCol.item.id, choices: [cols[0].item, cols[1].item, cols[2].item], prompt: 'Grafiğe bak! EN ÇOK hangisinden toplanmış?', speak: 'Grafiğe bak! En çok hangisinden toplanmış?' };
-      } else {
+      } else if (t === 2) {
+        q = { isEng: false, theme: 'Tema 7: Veri Okuma', skill: 'Mat Tema 7: Veriye Dayalı Araştırma', type: 'm_data_which', cols: cols, answer: minCol.item.id, choices: [cols[0].item, cols[1].item, cols[2].item], prompt: 'Grafiğe bak! EN AZ hangisinden toplanmış?', speak: 'Grafiğe bak! En az hangisinden toplanmış?' };
+      } else if (t === 3) {
         var askCol = pickOne(cols);
         q = { isEng: false, theme: 'Tema 7: Veri Okuma', skill: 'Mat Tema 7: Veriye Dayalı Araştırma', type: 'm_data_count', cols: cols, answer: askCol.cnt, choices: makeNumberChoices(askCol.cnt, 1, 6), prompt: 'Grafikte kaç tane ' + askCol.item.name + ' var?', speak: 'Grafikte kaç tane ' + askCol.item.name + ' var?' };
+      } else if (t === 4) {
+        var sumD = maxCol.cnt + minCol.cnt;
+        q = { isEng: false, theme: 'Tema 7: Veri Toplamı', skill: 'Mat Tema 7: Veriye Dayalı Araştırma', type: 'm_data_count', cols: cols, answer: sumD, choices: makeNumberChoices(sumD, 2, 10), prompt: maxCol.item.name + ' ile ' + minCol.item.name + ' TOPLAM kaç tane?', speak: maxCol.item.name + ' ile ' + minCol.item.name + ' toplam kaç tane?' };
+      } else {
+        var diffD = maxCol.cnt - minCol.cnt;
+        q = { isEng: false, theme: 'Tema 7: Veri Farkı', skill: 'Mat Tema 7: Veriye Dayalı Araştırma', type: 'm_data_count', cols: cols, answer: diffD, choices: makeNumberChoices(diffD, 1, 6), prompt: maxCol.item.name + ', ' + minCol.item.name + ' sayısından kaç FAZLA?', speak: maxCol.item.name + ', ' + minCol.item.name + ' sayısından kaç fazla?' };
       }
     } else if (activeType === 'e_t1') {
       var scPool = shuffle(EN_SCHOOL), scT = scPool[0];
-      q = { isEng: true, theme: 'ENG Theme 1: School Life', skill: 'ENG Theme 1: School Life', type: 'e_pic', target: scT, answer: scT.id, choices: shuffle([scPool[0], scPool[1], scPool[2], scPool[3]]), prompt: 'Good morning! Find the ' + scT.en.toUpperCase() + '!', subTr: 'Dinle ve doğru okul eşyasını bul!', speak: 'Good morning! Find the ' + scT.en + '! ' + scT.en + '!' };
+      q = { isEng: true, theme: 'ENG Theme 1: School Life', skill: 'ENG Theme 1: School Life', type: 'e_pic', target: scT, hideHint: t >= 2, answer: scT.id, choices: shuffle([scPool[0], scPool[1], scPool[2], scPool[3]]), prompt: t >= 3 ? ('Show me the ' + scT.en.toUpperCase() + ' please!') : ('Good morning! Find the ' + scT.en.toUpperCase() + '!'), subTr: t === 1 ? 'Dinle ve doğru okul eşyasını bul!' : 'Listen carefully and tap!', speak: t >= 3 ? ('Show me the ' + scT.en + ' please!') : ('Good morning! Find the ' + scT.en + '! ' + scT.en + '!') };
     } else if (activeType === 'e_t2') {
-      if (randInt(0, 1) === 0) {
+      if (t <= 2 ? (randInt(0, 1) === 0) : (randInt(0, 2) === 0)) {
         var cPool = shuffle(EN_COLORS), cT = cPool[0];
-        q = { isEng: true, theme: 'ENG Theme 2: Classroom', skill: 'ENG Theme 2: Classroom & Colors', type: 'e_colors', target: cT, answer: cT.id, choices: shuffle([cPool[0], cPool[1], cPool[2], cPool[3]]), prompt: 'What colour is it? Tap ' + cT.en.toUpperCase() + '!', subTr: 'İngilizce rengi dinle ve doğru rupiye dokun!', speak: 'What colour is it? Tap ' + cT.en + '! It is ' + cT.en + '!' };
+        q = { isEng: true, theme: 'ENG Theme 2: Classroom', skill: 'ENG Theme 2: Classroom & Colors', type: 'e_colors', target: cT, hideHint: t >= 2, answer: cT.id, choices: shuffle([cPool[0], cPool[1], cPool[2], cPool[3]]), prompt: 'What colour is it? Tap ' + cT.en.toUpperCase() + '!', subTr: t === 1 ? 'İngilizce rengi dinle ve doğru rupiye dokun!' : 'Listen to the colour and tap!', speak: 'What colour is it? It is ' + cT.en + '! Tap ' + cT.en + '!' };
       } else {
-        var objE = pickOne(OBJECT_POOL), nE = lv === 'kolay' ? randInt(2, 8) : (lv === 'ileri' ? randInt(6, 12) : randInt(10, 16));
-        q = { isEng: true, theme: 'ENG Theme 2: Numbers', skill: 'ENG Theme 2: Classroom & Colors', type: 'e_numbers', obj: objE, answer: nE, choices: makeNumberChoices(nE, 1, lv === 'kolay' ? 10 : 20), prompt: 'How many? Count in English!', subTr: 'Dokunarak İngilizce say (One, Two, Three...)!', speak: 'How many are there? Count in English!' };
+        var objE = pickOne(OBJECT_POOL), nE = t === 1 ? randInt(2, 6) : (t === 2 ? randInt(5, 10) : (t === 3 ? randInt(8, 13) : randInt(11, 18)));
+        q = { isEng: true, theme: 'ENG Theme 2: Numbers', skill: 'ENG Theme 2: Classroom & Colors', type: 'e_numbers', obj: objE, answer: nE, choices: makeNumberChoices(nE, 1, t <= 2 ? 10 : 20), prompt: 'How many? Count in English!', subTr: 'Dokunarak İngilizce say (One, Two, Three...)!', speak: 'How many are there? Count in English!' };
       }
     } else if (activeType === 'e_t3') {
       var pPool = shuffle(EN_PERSONAL), pT = pPool[0];
-      q = { isEng: true, theme: 'ENG Theme 3: Personal Life', skill: 'ENG Theme 3: Personal Life', type: 'e_pic', target: pT, answer: pT.id, choices: shuffle([pPool[0], pPool[1], pPool[2], pPool[3]]), prompt: 'Touch: ' + pT.en.toUpperCase() + '!', subTr: 'Vücudumuz & Hava Durumu: Dinle ve bul!', speak: 'Touch ' + pT.en + '! ' + pT.en + '!' };
+      q = { isEng: true, theme: 'ENG Theme 3: Personal Life', skill: 'ENG Theme 3: Personal Life', type: 'e_pic', target: pT, hideHint: t >= 2, answer: pT.id, choices: shuffle([pPool[0], pPool[1], pPool[2], pPool[3]]), prompt: t >= 3 ? ('Point to: ' + pT.en.toUpperCase() + '!') : ('Touch: ' + pT.en.toUpperCase() + '!'), subTr: t === 1 ? 'Vücudumuz & Hava Durumu: Dinle ve bul!' : 'Listen and find!', speak: (t >= 3 ? 'Point to ' : 'Touch ') + pT.en + '! ' + pT.en + '!' };
     } else if (activeType === 'e_t4') {
       var fPool = shuffle(EN_FAMILY), fT = fPool[0];
-      q = { isEng: true, theme: 'ENG Theme 4: Family Life', skill: 'ENG Theme 4: Family Life', type: 'e_pic', target: fT, answer: fT.id, choices: shuffle([fPool[0], fPool[1], fPool[2], fPool[3]]), prompt: 'Who is this? ' + fT.sent, subTr: 'Aile bireyini dinle ve dokun!', speak: fT.sent + ' Find ' + fT.en + '!' };
+      q = { isEng: true, theme: 'ENG Theme 4: Family Life', skill: 'ENG Theme 4: Family Life', type: 'e_pic', target: fT, hideHint: t >= 2, answer: fT.id, choices: shuffle([fPool[0], fPool[1], fPool[2], fPool[3]]), prompt: 'Who is this? ' + fT.sent, subTr: t === 1 ? 'Aile bireyini dinle ve dokun!' : 'Who is in the family?', speak: fT.sent + ' Find ' + fT.en + '!' };
     } else if (activeType === 'e_t5') {
       var hPool = shuffle(EN_PETS_HOME), hT = hPool[0];
-      q = { isEng: true, theme: 'ENG Theme 5: Homes & Pets', skill: 'ENG Theme 5: Homes & Pets', type: 'e_pic', target: hT, answer: hT.id, choices: shuffle([hPool[0], hPool[1], hPool[2], hPool[3]]), prompt: 'Where is the ' + hT.en.toUpperCase() + '?', subTr: 'Evimiz ve sevimli hayvanlar: Dinle ve bul!', speak: 'Where is the ' + hT.en + '? ' + hT.en + '!' };
+      q = { isEng: true, theme: 'ENG Theme 5: Homes & Pets', skill: 'ENG Theme 5: Homes & Pets', type: 'e_pic', target: hT, hideHint: t >= 2, answer: hT.id, choices: shuffle([hPool[0], hPool[1], hPool[2], hPool[3]]), prompt: 'Where is the ' + hT.en.toUpperCase() + '?', subTr: t === 1 ? 'Evimiz ve sevimli hayvanlar: Dinle ve bul!' : 'Find it in Hyrule!', speak: 'Where is the ' + hT.en + '? ' + hT.en + '!' };
     } else if (activeType === 'e_t6') {
       var fdPool = shuffle(EN_FOOD), fdT = fdPool[0];
-      if (lv === 'sampiyon' || randInt(0, 1) === 1) {
+      if (t >= 3 || randInt(0, 1) === 1) {
         var letters = [fdT.letter], allL = ['A','B','C','D','E','F','M','S','W'];
         while (letters.length < 4) { var rl = pickOne(allL); if (!arrayHas(letters, rl)) letters.push(rl); }
         q = { isEng: true, theme: 'ENG Theme 6: Food & Phonics', skill: 'ENG Theme 6: Food & Phonics', type: 'e_abc', wordObj: fdT, answer: fdT.letter, choices: shuffle(letters), prompt: 'Which letter starts "' + fdT.en + '"?', subTr: '"' + fdT.en + '" (' + fdT.tr + ') hangi harfle başlar?', speak: fdT.en + '! Which letter starts ' + fdT.en + '?' };
       } else {
-        q = { isEng: true, theme: 'ENG Theme 6: Food & Drinks', skill: 'ENG Theme 6: Food & Phonics', type: 'e_pic', target: fdT, answer: fdT.id, choices: shuffle([fdPool[0], fdPool[1], fdPool[2], fdPool[3]]), prompt: 'Do you like ' + fdT.en.toUpperCase() + '? Tap it!', subTr: 'Yiyecek & İçecek: Dinle ve bul!', speak: 'Do you like ' + fdT.en + '? Tap the ' + fdT.en + '!' };
+        q = { isEng: true, theme: 'ENG Theme 6: Food & Drinks', skill: 'ENG Theme 6: Food & Phonics', type: 'e_pic', target: fdT, hideHint: t >= 2, answer: fdT.id, choices: shuffle([fdPool[0], fdPool[1], fdPool[2], fdPool[3]]), prompt: 'Do you like ' + fdT.en.toUpperCase() + '? Tap it!', subTr: t === 1 ? 'Yiyecek & İçecek: Dinle ve bul!' : 'Listen and tap!', speak: 'Do you like ' + fdT.en + '? Tap the ' + fdT.en + '!' };
       }
     }
 
+    q.gameId = activeType;
+    q.tier = t;
     state.currentQ = q;
     renderQuestion();
     speakText(q.speak || q.prompt, q.isEng ? 'en-US' : 'tr-TR', false);
@@ -755,13 +859,13 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     } else if (q.type === 'm_missing') {
       stageHtml += '<div class="stone-row">'; for (i = 0; i < q.stones.length; i++) stageHtml += i === q.holeIdx ? '<div class="stone mystery">?</div>' : '<div class="stone">' + q.stones[i] + '</div>'; stageHtml += '</div>';
     } else if (q.type === 'm_shapes') {
-      stageHtml += '<div class="eng-word-box"><div class="eng-word-big" style="color:#5b21b6;">' + (state.level === 'sampiyon' ? '?' : q.target.name) + '</div></div>';
+      stageHtml += '<div class="eng-word-box"><div class="eng-word-big" style="color:#5b21b6;">' + (q.hideName ? '?' : q.target.name) + '</div></div>';
     } else if (q.type === 'm_clock') {
       stageHtml += '<div class="clock-wrap">' + makeClockSvg(q.hour, q.isHalf) + '</div>';
     } else if (q.type === 'm_data_which' || q.type === 'm_data_count') {
       stageHtml += renderDataChart(q.cols);
     } else if (q.type === 'e_colors' || q.type === 'e_pic') {
-      stageHtml += '<div class="eng-word-box"><div class="eng-word-big">' + q.target.en + '</div><div class="eng-phonetic">' + (state.level === 'kolay' ? '(' + q.target.tr + ')' : 'Listen &amp; Find!') + '</div></div>';
+      stageHtml += '<div class="eng-word-box"><div class="eng-word-big">' + q.target.en + '</div><div class="eng-phonetic">' + (!q.hideHint ? '(' + q.target.tr + ')' : 'Listen &amp; Find!') + '</div></div>';
     } else if (q.type === 'e_abc') {
       stageHtml += '<div style="width:104px;height:104px;margin:0 auto 6px auto;">' + SVGS[q.wordObj.id] + '</div><div class="eng-word-box"><div class="eng-word-big">_ ' + q.wordObj.en.substring(1) + '</div><div class="eng-phonetic">' + q.wordObj.tr + '</div></div>';
     }
@@ -777,9 +881,12 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     }
 
     var subHtml = q.subTr ? '<span class="q-sub-tr">' + q.subTr + '</span>' : '';
+    var bannerHtml = state.lastTierMsg ? '<div class="tier-up-banner">' + state.lastTierMsg + '</div>' : '';
+    state.lastTierMsg = '';
     $('mainView').innerHTML = '' +
-      '<div class="chest-bar-wrap" id="chestBar">' + renderChestBar(q.isEng, q.theme) + '</div>' +
-      '<div class="q-header"><div id="qBuddy" class="q-buddy" onclick="window.UZM.pokeBuddy()">' + (SVGS[state.buddy] || SVGS.unicorn) + '</div><div class="q-bubble">' + q.prompt + subHtml + '</div><span class="speak-btn" title="Tekrar Dinle" onclick="window.UZM.readPrompt()">&#128266;</span></div>' +
+      '<div class="chest-bar-wrap" id="chestBar">' + renderChestBar(q.isEng, q.theme, q.tier) + '</div>' +
+      bannerHtml +
+      '<div class="q-header"><div id="qBuddy" class="q-buddy" onclick="window.UZM.pokeBuddy()">' + buddyPhoto(state.buddy) + '</div><div class="q-bubble">' + q.prompt + subHtml + '</div><span class="speak-btn" title="Tekrar Dinle" onclick="window.UZM.readPrompt()">&#128266;</span></div>' +
       '<div class="stage-box">' + stageHtml + '</div>' +
       '<div class="answers-wrap">' + ansHtml + '</div>' +
       '<div id="feedbackBar" class="feedback-bar"></div>';
@@ -802,31 +909,81 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     if (state.locked) return;
     startBgmIfEnabled();
     var q = state.currentQ, btn = $(btnId), fb = $('feedbackBar');
+    var gid = q.gameId || state.mode || 'm_count';
     if (val === q.answer) {
       state.locked = true; state.stars++; state.streak++;
       if (q.isEng) state.engRight++; else state.mathRight++;
       if (q.skill) state.skillHits[q.skill] = (state.skillHits[q.skill] || 0) + 1;
+
+      state.tierMiss[gid] = 0;
+      state.tierStreak[gid] = (state.tierStreak[gid] || 0) + 1;
+      var curT = getTier(gid);
+      var leveledUp = false;
+      if (state.tierStreak[gid] >= 3 && curT < 5) {
+        state.tiers[gid] = curT + 1;
+        state.tierStreak[gid] = 0;
+        leveledUp = true;
+        state.lastTierMsg = '&#11088; Harika! Görev bir seviye daha güçlendi (Zorluk ' + (curT + 1) + '/5)!';
+      }
+
       if (btn) btn.className = btn.className + ' correct-pop';
       var buddyEl = $('qBuddy'); if (buddyEl) buddyEl.className = 'q-buddy hop-anim';
-      var praise = q.isEng ? pickOne(PRAISES_EN) : pickOne(PRAISES_TR);
+      var praise = leveledUp ? 'Harikasın! Görev bir seviye daha güçlendi!' : (q.isEng ? pickOne(PRAISES_EN) : pickOne(PRAISES_TR));
       if (fb) { fb.className = 'feedback-bar fb-good'; fb.innerHTML = '&#11088; ' + praise; }
-      burstCelebration(14);
-      if (state.streak >= 5) {
-        $('chestBar').innerHTML = renderChestBar(q.isEng, q.theme);
+      burstCelebration(leveledUp ? 20 : 14);
+
+      var newCh = getCurrentChapter();
+      var unlockedNewChapter = newCh.id > state.storySeen;
+      if (unlockedNewChapter) {
+        state.storySeen = newCh.id;
+        saveState(); updateTopBar();
+        $('chestBar').innerHTML = renderChestBar(q.isEng, q.theme, getTier(gid));
+        playChestFanfare();
+        window.setTimeout(function() { openStoryModal(true); }, 750);
+      } else if (state.streak >= 5) {
+        $('chestBar').innerHTML = renderChestBar(q.isEng, q.theme, getTier(gid));
         state.streak = 0; saveState(); updateTopBar(); playChestFanfare();
         window.setTimeout(openTreasureReward, 750);
       } else {
-        saveState(); updateTopBar(); $('chestBar').innerHTML = renderChestBar(q.isEng, q.theme);
-        playSuccessSound(); speakText(praise, q.isEng ? 'en-US' : 'tr-TR', false);
-        window.setTimeout(nextQuestion, 1300);
+        saveState(); updateTopBar(); $('chestBar').innerHTML = renderChestBar(q.isEng, q.theme, getTier(gid));
+        playSuccessSound(); speakText(praise, (leveledUp || !q.isEng) ? 'tr-TR' : 'en-US', false);
+        window.setTimeout(nextQuestion, 1350);
       }
     } else {
       playTryAgainSound();
+      state.tierStreak[gid] = 0;
+      state.tierMiss[gid] = (state.tierMiss[gid] || 0) + 1;
+      var cT = getTier(gid);
+      if (state.tierMiss[gid] >= 2 && cT > getBaseTier()) {
+        state.tiers[gid] = cT - 1;
+        state.tierMiss[gid] = 0;
+        state.lastTierMsg = 'Birlikte adım adım çözelim! (Zorluk ' + (cT - 1) + '/5)';
+        saveState();
+      }
       if (btn) btn.className = btn.className.replace(' wrong-shake', '') + ' wrong-shake';
       var msg = q.isEng ? 'Try again! You can do it!' : pickOne(ENCOURAGE_TR);
       if (fb) { fb.className = 'feedback-bar fb-try'; fb.innerHTML = msg; }
       speakText(msg, q.isEng ? 'en-US' : 'tr-TR', false);
     }
+  }
+
+  function openStoryModal(isNewUnlock) {
+    playBuddySound();
+    var ch = getCurrentChapter();
+    var imgCls = ch.wide ? 'story-modal-wide' : 'story-modal-img';
+    var head = isNewUnlock ? ('&#10024; Yeni Hyrule Bölümü Açıldı! &#10024;') : ('&#128214; ' + ch.tag + ': ' + ch.title);
+    var btnAct = isNewUnlock ? 'window.UZM.closeModal(true)' : 'window.UZM.closeModal(false)';
+    var btnTxt = isNewUnlock ? 'Maceraya Devam Et!' : 'Kapat';
+    $('modalRoot').innerHTML = '' +
+      '<div class="modal-bg"><div class="modal-card">' +
+        '<h2 class="modal-title">' + head + '</h2>' +
+        '<div style="font-size:16px;font-weight:bold;color:#b45309;margin-bottom:4px;">' + ch.tag + ' &bull; ' + ch.title + '</div>' +
+        '<img class="' + imgCls + '" src="' + ch.img + '" alt="Hyrule" />' +
+        '<div class="story-modal-text">' + ch.fullText + '</div>' +
+        '<button class="pill-btn btn-voice" style="margin-bottom:10px;font-size:15px;padding:8px 16px;" onclick="window.UZM.readStory()">&#128266; Hikayeyi Sesli Oku</button><br/>' +
+        '<button class="big-ok-btn" onclick="' + btnAct + '">' + btnTxt + '</button>' +
+      '</div></div>';
+    speakText(ch.title + '. ' + ch.fullText, 'tr-TR', false);
   }
 
   function openTreasureReward() {
@@ -836,7 +993,8 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     if (!arrayHas(state.stickers, won.id)) { state.stickers.push(won.id); saveState(); updateTopBar(); }
     burstCelebration(20);
     speakText('Hazine sandığı açıldı! Yeni çıkartman ' + won.name, 'tr-TR', false);
-    $('modalRoot').innerHTML = '<div class="modal-bg"><div class="modal-card"><h2 class="modal-title">&#10024; Hazine Sandığı Açıldı! &#10024;</h2><p style="font-size:17px;margin:0 0 8px 0;color:#6b21a8;font-weight:bold;">5 doğru bildin! Yeni sihirli çıkartman:</p><div class="chest-anim" style="width:130px;height:130px;margin:0 auto;">' + SVGS[won.svg] + '</div><div style="font-size:23px;font-weight:bold;color:#b45309;margin:8px 0;">' + won.name + '</div><button class="big-ok-btn" onclick="window.UZM.closeModal(true)">Devam Et!</button></div></div>';
+    var rewardArt = BUDDY_IMGS[won.svg] ? ('<img class="story-modal-img" style="width:130px;height:130px;" src="' + BUDDY_IMGS[won.svg] + '" alt="' + won.name + '" />') : ('<div class="chest-anim" style="width:130px;height:130px;margin:0 auto;">' + SVGS[won.svg] + '</div>');
+    $('modalRoot').innerHTML = '<div class="modal-bg"><div class="modal-card"><h2 class="modal-title">&#10024; Hazine Sandığı Açıldı! &#10024;</h2><p style="font-size:17px;margin:0 0 8px 0;color:#6b21a8;font-weight:bold;">5 doğru bildin! Yeni sihirli çıkartman:</p>' + rewardArt + '<div style="font-size:23px;font-weight:bold;color:#b45309;margin:8px 0;">' + won.name + '</div><button class="big-ok-btn" onclick="window.UZM.closeModal(true)">Devam Et!</button></div></div>';
   }
 
   function openStickerAlbum() {
@@ -844,7 +1002,8 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     var grid = '';
     for (var i = 0; i < STICKER_CATALOG.length; i++) {
       var st = STICKER_CATALOG[i], owned = arrayHas(state.stickers, st.id);
-      grid += '<div class="sticker-slot' + (owned ? '' : ' locked') + '">' + (owned ? SVGS[st.svg] : SVGS.chest) + '<div class="sticker-name">' + (owned ? st.name : '???') + '</div></div>';
+      var art = owned ? (BUDDY_IMGS[st.svg] ? '<img class="hero-photo" style="width:58px;height:58px;margin:0 auto;" src="' + BUDDY_IMGS[st.svg] + '" alt="' + st.name + '" />' : SVGS[st.svg]) : SVGS.chest;
+      grid += '<div class="sticker-slot' + (owned ? '' : ' locked') + '">' + art + '<div class="sticker-name">' + (owned ? st.name : '???') + '</div></div>';
     }
     $('modalRoot').innerHTML = '<div class="modal-bg"><div class="modal-card"><h2 class="modal-title">&#127942; Sihirli Çıkartmalarım</h2><p style="font-size:14px;margin:0 0 6px 0;">Her 5 doğru cevapta yeni bir çıkartma açılır!</p><div class="sticker-grid">' + grid + '</div><button class="big-ok-btn" onclick="window.UZM.closeModal(false)">Kapat</button></div></div>';
   }
@@ -861,7 +1020,8 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
         rows += '<div class="rep-row"><div class="rep-label">' + sk + ' — ' + cnt + ' Doğru</div><div class="rep-bar-bg"><div class="rep-bar-fill' + (isE ? ' eng' : '') + '" style="width:' + pct + '%;"></div></div></div>';
       }
     }
-    $('modalRoot').innerHTML = '<div class="modal-bg"><div class="modal-card"><h2 class="modal-title">&#128202; MEB Maarif Modeli Gelişim Raporu</h2><p style="font-size:15px;margin:0 0 10px 0;font-weight:bold;color:#4c1d95;">Toplam Yıldız: ' + state.stars + ' &bull; Matematik: ' + state.mathRight + ' &bull; İngilizce: ' + state.engRight + '</p>' + rows + '<button class="big-ok-btn" onclick="window.UZM.closeModal(false)">Kapat</button></div></div>';
+    var ch = getCurrentChapter();
+    $('modalRoot').innerHTML = '<div class="modal-bg"><div class="modal-card"><h2 class="modal-title">&#128202; MEB Maarif Modeli Gelişim Raporu</h2><p style="font-size:15px;margin:0 0 10px 0;font-weight:bold;color:#4c1d95;">Toplam Yıldız: ' + state.stars + ' &bull; Matematik: ' + state.mathRight + ' &bull; İngilizce: ' + state.engRight + '<br/>Hikaye: ' + ch.tag + ' (' + ch.title + ')</p>' + rows + '<button class="big-ok-btn" onclick="window.UZM.closeModal(false)">Kapat</button></div></div>';
   }
 
   function closeModal(goNext) { $('modalRoot').innerHTML = ''; if (goNext && state.mode !== 'home') nextQuestion(); }
@@ -870,11 +1030,13 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
   window.UZM = {
     goHome: function() { playBuddySound(); renderHome(); },
     setWorld: function(w) { state.world = w; saveState(); playBuddySound(); renderHome(); },
-    setBuddy: function(id) { state.buddy = id; saveState(); playBuddySound(); renderHome(); for (var i = 0; i < BUDDIES.length; i++) if (BUDDIES[i].id === id) speakText('Merhaba! Ben ' + BUDDIES[i].name, 'tr-TR', false); },
+    setBuddy: function(id) { state.buddy = id; saveState(); playBuddySound(); renderHome(); for (var i = 0; i < BUDDIES.length; i++) if (BUDDIES[i].id === id) speakText('Merhaba! Ben ' + BUDDIES[i].name + '. Hyrule macerasına hazır mısın?', 'tr-TR', false); },
     startGame: function(mode) { playBuddySound(); state.mode = mode; nextQuestion(); },
-    toggleLevel: function() { var idx = 0; for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i] === state.level) idx = i; state.level = LEVELS[(idx + 1) % LEVELS.length]; saveState(); playBuddySound(); updateTopBar(); if (state.mode !== 'home') nextQuestion(); },
+    toggleLevel: function() { var idx = 0; for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i] === state.level) idx = i; state.level = LEVELS[(idx + 1) % LEVELS.length]; saveState(); playBuddySound(); updateTopBar(); if (state.mode === 'home') renderHome(); else nextQuestion(); },
     toggleMusic: function() { state.music = !state.music; saveState(); updateTopBar(); if (state.music) startBgmIfEnabled(); else stopBgm(); },
     toggleVoice: function() { state.voice = !state.voice; saveState(); updateTopBar(); if (state.voice) speakText('Sesli okuma açıldı', 'tr-TR', true); },
+    openStory: function() { openStoryModal(false); },
+    readStory: function() { var ch = getCurrentChapter(); speakText(ch.title + '. ' + ch.fullText, 'tr-TR', true); },
     tapItem: tapItem, checkAnswer: checkAnswer, openAlbum: openStickerAlbum, openReport: openParentReport, closeModal: closeModal, pokeBuddy: pokeBuddy,
     readPrompt: function() { if (state.currentQ) speakText(state.currentQ.speak || state.currentQ.prompt, state.currentQ.isEng ? 'en-US' : 'tr-TR', true); }
   };
