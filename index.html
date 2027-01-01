@@ -293,8 +293,56 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     } catch (e) { return null; }
   }
 
+  var speechUnlocked = false, cachedVoices = [], activeUtter = null;
+  var isIOS8 = /(iPad|iPhone|iPod).*OS 8_/i.test((window.navigator && window.navigator.userAgent) || '');
+
+  function loadVoices() {
+    try {
+      if (window.speechSynthesis && window.speechSynthesis.getVoices) {
+        var v = window.speechSynthesis.getVoices();
+        if (v && v.length) cachedVoices = v;
+      }
+    } catch (e) {}
+  }
+  loadVoices();
+  try {
+    if (window.speechSynthesis && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+  } catch (e) {}
+
+  function pickVoice(langCode) {
+    if (!cachedVoices.length) loadVoices();
+    var target = (langCode || 'tr-TR').toLowerCase().replace('_', '-');
+    var prefix = target.split('-')[0];
+    var fallback = null, i, vl;
+    for (i = 0; i < cachedVoices.length; i++) {
+      vl = (cachedVoices[i].lang || '').toLowerCase().replace('_', '-');
+      if (vl === target) return cachedVoices[i];
+      if (!fallback && vl.indexOf(prefix) === 0) fallback = cachedVoices[i];
+    }
+    return fallback;
+  }
+
+  function unlockSpeech() {
+    if (speechUnlocked) return;
+    try {
+      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        loadVoices();
+        var u = new window.SpeechSynthesisUtterance(' ');
+        u.volume = 0;
+        u.rate = isIOS8 ? 0.2 : 1;
+        activeUtter = u;
+        window.speechSynthesis.speak(u);
+        speechUnlocked = true;
+      }
+    } catch (e) {}
+  }
+
   if (document.addEventListener) {
     document.addEventListener('touchstart', function() { getAudio(); }, false);
+    document.addEventListener('touchend', function() { getAudio(); unlockSpeech(); }, false);
+    document.addEventListener('click', function() { getAudio(); unlockSpeech(); }, false);
   }
 
   function playBell(freq, delaySec, durSec, vol, wave) {
@@ -334,18 +382,32 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
 
   function speakText(text, langCode, forceSpeak) {
     if (!state.voice && !forceSpeak) return;
+    if (!text) return;
     try {
       if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-        window.speechSynthesis.cancel();
-        window.setTimeout(function() {
-          try {
-            var utter = new window.SpeechSynthesisUtterance(text);
-            utter.lang = langCode || 'tr-TR';
-            utter.rate = langCode === 'en-US' ? 0.82 : 0.90;
-            utter.pitch = 1.12;
-            window.speechSynthesis.speak(utter);
-          } catch (e2) {}
-        }, 55);
+        var synth = window.speechSynthesis;
+        if (synth.paused && synth.resume) synth.resume();
+        if (synth.speaking || synth.pending) synth.cancel();
+        var utter = new window.SpeechSynthesisUtterance(String(text));
+        var targetLang = langCode || 'tr-TR';
+        var chosenVoice = pickVoice(targetLang);
+        if (chosenVoice) {
+          utter.voice = chosenVoice;
+          utter.lang = chosenVoice.lang || targetLang;
+        } else {
+          utter.lang = targetLang;
+        }
+        utter.volume = 1.0;
+        if (isIOS8) {
+          utter.rate = (targetLang === 'en-US') ? 0.16 : 0.22;
+          utter.pitch = 1.0;
+        } else {
+          utter.rate = (targetLang === 'en-US') ? 0.82 : 0.90;
+          utter.pitch = 1.08;
+        }
+        activeUtter = utter;
+        speechUnlocked = true;
+        synth.speak(utter);
       }
     } catch (e) {}
   }
@@ -643,7 +705,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
 
     state.currentQ = q;
     renderQuestion();
-    window.setTimeout(function() { if (state.currentQ === q) speakText(q.speak || q.prompt, q.isEng ? 'en-US' : 'tr-TR', false); }, 240);
+    speakText(q.speak || q.prompt, q.isEng ? 'en-US' : 'tr-TR', false);
   }
 
   function renderCountItem(idx, svgKey, isCrossed) {
