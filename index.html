@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Unicorn Akademi" />
+  <meta name="apple-mobile-web-app-title" content="Nil Burçe Akademi" />
   <link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon.png" />
   <link rel="apple-touch-icon" sizes="76x76" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="apple-touch-icon.png" />
-  <title>Unicorn &amp; Hyrule Akademi (MEB)</title>
+  <title>Nil Burçe'nin Unicorn &amp; Hyrule Akademisi (MEB)</title>
   <style type="text/css">
 * { -webkit-box-sizing: border-box; box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', 'Trebuchet MS', Arial, sans-serif; color: #361d5c; background-color: #bfe6ff; background-image: url('bg-kingdom.jpg'); background-size: cover; background-position: center bottom; background-repeat: no-repeat; background-attachment: fixed; overflow-x: hidden; }
@@ -321,27 +321,98 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     }
   } catch (e) {}
 
+  var VOICE_SPRITES = {
+    v_story1: [0.60, 28.67], v_story2: [29.19, 56.29], v_story3: [56.81, 80.47],
+    v_story4: [80.99, 105.74], v_story5: [106.26, 132.33],
+    v_praise1: [132.85, 137.21], v_praise2: [137.73, 142.42], v_praise3: [142.94, 147.04],
+    v_praise_en: [147.56, 153.89], v_levelup: [154.41, 158.62],
+    v_chest: [159.14, 164.89], v_try: [165.41, 169.60]
+  };
+  var voiceEl = null, voiceElUnlocked = false, spriteEnd = 0, spriteTimer = null;
+
+  function initVoiceEl() {
+    if (voiceEl) return voiceEl;
+    try {
+      voiceEl = new window.Audio('sesler.mp3');
+      voiceEl.preload = 'auto';
+    } catch (e) { voiceEl = null; }
+    return voiceEl;
+  }
+
+  function stopVoiceSprite() {
+    if (spriteTimer) { window.clearInterval(spriteTimer); spriteTimer = null; }
+    spriteEnd = 0;
+    try { if (voiceEl && !voiceEl.paused) voiceEl.pause(); } catch (e) {}
+  }
+
+  function unlockVoiceSprite() {
+    if (voiceElUnlocked) return;
+    var el = initVoiceEl();
+    if (!el) return;
+    try {
+      el.volume = 1.0;
+      el.currentTime = 0;
+      var p = el.play();
+      voiceElUnlocked = true;
+      window.setTimeout(function() {
+        try { if (spriteEnd === 0 && !el.paused) el.pause(); } catch (e2) {}
+      }, 180);
+      if (p && p['catch']) p['catch'](function() {});
+    } catch (e) {}
+  }
+
+  function playVoiceClip(clipKey, fallbackText, fallbackLang, forceSpeak) {
+    if (!state.voice && !forceSpeak) return;
+    var seg = VOICE_SPRITES[clipKey];
+    var el = initVoiceEl();
+    stopVoiceSprite();
+    try { if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (e0) {}
+    if (seg && el && el.readyState >= 1) {
+      try {
+        el.currentTime = seg[0];
+        spriteEnd = seg[1];
+        var pr = el.play();
+        if (pr && pr['catch']) pr['catch'](function() {});
+        spriteTimer = window.setInterval(function() {
+          try {
+            if (!el || el.paused || el.currentTime >= spriteEnd) {
+              stopVoiceSprite();
+            }
+          } catch (e3) { stopVoiceSprite(); }
+        }, 55);
+        return;
+      } catch (e) {}
+    }
+    if (fallbackText) speakText(fallbackText, fallbackLang || 'tr-TR', forceSpeak);
+  }
+
   function pickVoice(langCode) {
     if (!cachedVoices.length) loadVoices();
     var target = (langCode || 'tr-TR').toLowerCase().replace('_', '-');
     var prefix = target.split('-')[0];
-    var fallback = null, i, vl;
+    var best = null, exact = null, fallback = null, i, v, vl, vn;
     for (i = 0; i < cachedVoices.length; i++) {
-      vl = (cachedVoices[i].lang || '').toLowerCase().replace('_', '-');
-      if (vl === target) return cachedVoices[i];
-      if (!fallback && vl.indexOf(prefix) === 0) fallback = cachedVoices[i];
+      v = cachedVoices[i];
+      vl = (v.lang || '').toLowerCase().replace('_', '-');
+      vn = (v.name || '').toLowerCase();
+      if (vl === target || vl.indexOf(prefix) === 0) {
+        if (vn.indexOf('enhanced') !== -1 || vn.indexOf('premium') !== -1 || vn.indexOf('siri') !== -1) best = v;
+        if (!exact && vl === target) exact = v;
+        if (!fallback) fallback = v;
+      }
     }
-    return fallback;
+    return best || exact || fallback;
   }
 
   function unlockSpeech() {
+    unlockVoiceSprite();
     if (speechUnlocked) return;
     try {
       if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
         loadVoices();
         var u = new window.SpeechSynthesisUtterance(' ');
         u.volume = 0;
-        u.rate = isIOS8 ? 0.2 : 1;
+        u.rate = isIOS8 ? 0.25 : 1;
         activeUtter = u;
         window.speechSynthesis.speak(u);
         speechUnlocked = true;
@@ -350,7 +421,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
   }
 
   if (document.addEventListener) {
-    document.addEventListener('touchstart', function() { getAudio(); }, false);
+    document.addEventListener('touchstart', function() { getAudio(); initVoiceEl(); }, false);
     document.addEventListener('touchend', function() { getAudio(); unlockSpeech(); }, false);
     document.addEventListener('click', function() { getAudio(); unlockSpeech(); }, false);
   }
@@ -393,6 +464,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
   function speakText(text, langCode, forceSpeak) {
     if (!state.voice && !forceSpeak) return;
     if (!text) return;
+    stopVoiceSprite();
     try {
       if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
         var synth = window.speechSynthesis;
@@ -409,11 +481,11 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
         }
         utter.volume = 1.0;
         if (isIOS8) {
-          utter.rate = (targetLang === 'en-US') ? 0.16 : 0.22;
+          utter.rate = (targetLang === 'en-US') ? 0.23 : 0.28;
           utter.pitch = 1.0;
         } else {
-          utter.rate = (targetLang === 'en-US') ? 0.82 : 0.90;
-          utter.pitch = 1.08;
+          utter.rate = (targetLang === 'en-US') ? 0.85 : 0.92;
+          utter.pitch = 1.05;
         }
         activeUtter = utter;
         speechUnlocked = true;
@@ -524,9 +596,9 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     { id: 's_book', svg: 'w_book', name: 'Okul Kitabı' }, { id: 's_apple', svg: 'fd_apple', name: 'Red Apple' }
   ];
 
-  var PRAISES_TR = ['Harikasın! Triforce parladı!', 'Aferin! Prenses Zelda çok sevindi!', 'Şampiyon gibisin! Link seni alkışlıyor!', 'Yahaha! Korok ve Unicorn çok mutlu!', 'Navi diyor ki: Hey, süpersin!'];
-  var PRAISES_EN = ['Great job! Triforce shines!', 'Awesome! Well done!', 'You are a Hyrule star!', 'Wonderful! Princess Zelda is proud!'];
-  var ENCOURAGE_TR = ['Çok yaklaştın! Birlikte bir daha bakalım.', 'Sorun değil kahraman, tekrar deneyebilirsin!'];
+  var PRAISES_TR = ['Harikasın Nil Burçe! Altın Triforce parladı!', 'Aferin Nil Burçe! Prenses Zelda ve Unicorn çok sevindi!', 'Yahaha! Şampiyon gibisin Nil Burçe, süper yaptın!', 'Navi diyor ki: Hey Nil Burçe, harikasın!'];
+  var PRAISES_EN = ['Great job, Nil Burçe! You are a Hyrule star!', 'Awesome Nil Burçe! Well done!', 'Wonderful! Princess Zelda is proud of you!'];
+  var ENCOURAGE_TR = ['Çok yaklaştın Nil Burçe! Hadi birlikte bir daha deneyelim.', 'Sorun değil Nil Burçe, tekrar deneyebilirsin!'];
 
   var BUDDY_IMGS = {
     unicorn: 'hero-unicorn.jpg',
@@ -541,11 +613,11 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
   }
 
   var STORY_CHAPTERS = [
-    { id: 0, need: 0, nextNeed: 10, img: 'hero-unicorn.jpg', wide: false, tag: 'Bölüm 1 / 5', title: 'Kokiri Ormanı\'nın Uyanışı', shortDesc: 'Gölge Bulutu 3 Altın Triforce parçasını sakladı! Unicorn ve Link yola çıkıyor.', fullText: 'Bir zamanlar Hyrule ve Gökkuşağı Krallığı güneş gibi parlardı. Ama yaramaz Gölge Bulutu, 3 Altın Triforce parçasını gizledi! Kanatlı Unicorn, cesur orman şövalyesi Link ve ışıklı peri Navi seni seçti. Her doğru cevabınla bir yıldız parlayacak ve ilk 10 yıldızda Zora Şelalesi\'nin yolu açılacak!' },
-    { id: 1, need: 10, nextNeed: 25, img: 'hero-princess.jpg', wide: false, tag: 'Bölüm 2 / 5', title: 'Zora Şelalesi ve Bilgelik Kristali', shortDesc: '10 yıldızla ormanın sisi dağıldı! Prenses Zelda Bilgelik Parçası\'nı koruyor.', fullText: 'Harikasın küçük kahraman! 10 yıldız topladın ve Kokiri Ormanı\'ndaki sis tamamen dağıldı! Prenses Zelda seni Zora Şelalesi\'nin başında karşılıyor. Elindeki altın Bilgelik Kristali senin çözdüğün matematik ve İngilizce bilmeceleriyle güçleniyor. 25 yıldıza ulaşınca Cesaret Kılıcı uyanacak!' },
-    { id: 2, need: 25, nextNeed: 45, img: 'hero-knight.jpg', wide: false, tag: 'Bölüm 3 / 5', title: 'Yıldız Kılıcı ve Cesaret Sınavı', shortDesc: 'Link\'in Yıldız Kılıcı parladı! Daha güçlü sorularla Cesaret Parçası\'nı kazan.', fullText: 'Müthişsin! 25 yıldıza ulaştın ve Link\'in Yıldız Kılıcı gökyüzü gibi parlamaya başladı! Artık görevler biraz daha heyecanlı ve güçlü olacak. Kalkanını kaldır, bilmeceleri çöz ve 45 yıldıza ulaşarak Orman Perileri\'nin gizli köprüsünü aç!' },
-    { id: 3, need: 45, nextNeed: 70, img: 'hero-fairy.jpg', wide: false, tag: 'Bölüm 4 / 5', title: 'Orman Perileri ve Gökkuşağı Köprüsü', shortDesc: 'Navi ve Korok gizli geçidi buldu! Hyrule Kalesi\'ne son adım kaldı.', fullText: 'Yahaha! Peri Navi ve sevimli orman ruhu Korok seni alkışlıyor! 45 yıldızın ışığıyla Hyrule Kalesi\'ne uzanan Gökkuşağı Köprüsü ortaya çıktı. Son 25 yıldızı da topladığında üç Altın Triforce parçası birleşecek ve krallık tamamen kurtulacak!' },
-    { id: 4, need: 70, nextNeed: 70, img: 'bg-kingdom.jpg', wide: true, tag: 'Bölüm 5 / 5 — FİNAL', title: 'Altın Triforce Şampiyonu!', shortDesc: 'Triforce birleşti! Hyrule ve Gökkuşağı Krallığı senin zekanla kurtuldu!', fullText: 'Tebrikler Efsanevi Şampiyon! 70 yıldızı tamamladın ve üç Altın Triforce parçası yeniden birleşti! Gölge Bulutu tamamen kayboldu, Hyrule Kalesi\'nin üzerinde dev bir gökkuşağı açtı. Unicorn, Prenses Zelda, Link, Navi ve Korok seninle gurur duyuyor. Yeni rekorlar için oynamaya devam edebilirsin!' }
+    { id: 0, need: 0, nextNeed: 10, img: 'hero-unicorn.jpg', wide: false, tag: 'Bölüm 1 / 5', title: 'Kokiri Ormanı\'nın Uyanışı', shortDesc: 'Gölge Bulutu 3 Altın Triforce parçasını sakladı! Unicorn ve Link seni seçti, Nil Burçe!', fullText: 'Bir zamanlar Hyrule ve Gökkuşağı Krallığı güneş gibi parlardı. Ama yaramaz Gölge Bulutu, 3 Altın Triforce parçasını gizledi! Kanatlı Unicorn, cesur orman şövalyesi Link ve ışıklı peri Navi seni seçti, Nil Burçe! Her doğru cevabınla bir yıldız parlayacak ve ilk 10 yıldızda Zora Şelalesi\'nin yolu açılacak!' },
+    { id: 1, need: 10, nextNeed: 25, img: 'hero-princess.jpg', wide: false, tag: 'Bölüm 2 / 5', title: 'Zora Şelalesi ve Bilgelik Kristali', shortDesc: '10 yıldızla ormanın sisi dağıldı! Prenses Zelda seni bekliyor Nil Burçe.', fullText: 'Harikasın Nil Burçe! 10 yıldız topladın ve Kokiri Ormanı\'ndaki sis tamamen dağıldı! Prenses Zelda seni Zora Şelalesi\'nin başında karşılıyor. Elindeki altın Bilgelik Kristali senin çözdüğün matematik ve İngilizce bilmeceleriyle güçleniyor. 25 yıldıza ulaşınca Cesaret Kılıcı uyanacak!' },
+    { id: 2, need: 25, nextNeed: 45, img: 'hero-knight.jpg', wide: false, tag: 'Bölüm 3 / 5', title: 'Yıldız Kılıcı ve Cesaret Sınavı', shortDesc: 'Link\'in Yıldız Kılıcı parladı! Daha güçlü sorularla Cesaret Parçası\'nı kazan Nil Burçe.', fullText: 'Müthişsin Nil Burçe! 25 yıldıza ulaştın ve Link\'in Yıldız Kılıcı gökyüzü gibi parlamaya başladı! Artık görevler biraz daha heyecanlı ve güçlü olacak. Kalkanını kaldır, bilmeceleri çöz ve 45 yıldıza ulaşarak Orman Perileri\'nin gizli köprüsünü aç!' },
+    { id: 3, need: 45, nextNeed: 70, img: 'hero-fairy.jpg', wide: false, tag: 'Bölüm 4 / 5', title: 'Orman Perileri ve Gökkuşağı Köprüsü', shortDesc: 'Navi ve Korok seni alkışlıyor Nil Burçe! Hyrule Kalesi\'ne son adım kaldı.', fullText: 'Yahaha! Peri Navi ve sevimli orman ruhu Korok seni alkışlıyor, Nil Burçe! 45 yıldızın ışığıyla Hyrule Kalesi\'ne uzanan Gökkuşağı Köprüsü ortaya çıktı. Son yıldızları da topladığında üç Altın Triforce parçası birleşecek ve krallık tamamen kurtulacak!' },
+    { id: 4, need: 70, nextNeed: 70, img: 'bg-kingdom.jpg', wide: true, tag: 'Bölüm 5 / 5 — FİNAL', title: 'Altın Triforce Şampiyonu Nil Burçe!', shortDesc: 'Triforce birleşti! Hyrule ve Gökkuşağı Krallığı senin zekanla kurtuldu!', fullText: 'Tebrikler Efsanevi Şampiyon Nil Burçe! 70 yıldızı tamamladın ve üç Altın Triforce parçası yeniden birleşti! Gölge Bulutu tamamen kayboldu, Hyrule Kalesi\'nin üzerinde dev bir gökkuşağı açtı. Unicorn, Prenses Zelda, Link, Navi ve Korok seninle gurur duyuyor!' }
   ];
 
   function getCurrentChapter() {
@@ -665,7 +737,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
         '<div class="meb-badge">MEB Türkiye Yüzyılı Maarif Modeli &bull; Oynadıkça Zorlaşan Akıllı Akademi</div>' +
         '<div class="hero-top-row">' +
           '<span class="hero-mascot">' + buddyPhoto('unicorn') + '</span>' +
-          '<div class="hero-title-wrap"><h1 class="hero-title">Unicorn &amp; Hyrule Akademi</h1><p class="hero-sub">Matematik (7 Tema) + İngilizce (6 Tema) &bull; Kayıp Triforce Serüveni</p></div>' +
+          '<div class="hero-title-wrap"><h1 class="hero-title">Nil Burçe\'nin Hyrule Akademisi</h1><p class="hero-sub">MEB Matematik (7 Tema) + İngilizce (6 Tema) &bull; Kayıp Triforce Serüveni</p></div>' +
           '<span class="hero-mascot">' + buddyPhoto('zelda') + '</span>' +
         '</div>' +
         storyCardHtml +
@@ -946,8 +1018,10 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
         window.setTimeout(openTreasureReward, 750);
       } else {
         saveState(); updateTopBar(); $('chestBar').innerHTML = renderChestBar(q.isEng, q.theme, getTier(gid));
-        playSuccessSound(); speakText(praise, (leveledUp || !q.isEng) ? 'tr-TR' : 'en-US', false);
-        window.setTimeout(nextQuestion, 1350);
+        playSuccessSound();
+        var pClip = leveledUp ? 'v_levelup' : (q.isEng ? 'v_praise_en' : pickOne(['v_praise1', 'v_praise2', 'v_praise3']));
+        playVoiceClip(pClip, praise, (leveledUp || !q.isEng) ? 'tr-TR' : 'en-US', false);
+        window.setTimeout(nextQuestion, 1850);
       }
     } else {
       playTryAgainSound();
@@ -963,7 +1037,8 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
       if (btn) btn.className = btn.className.replace(' wrong-shake', '') + ' wrong-shake';
       var msg = q.isEng ? 'Try again! You can do it!' : pickOne(ENCOURAGE_TR);
       if (fb) { fb.className = 'feedback-bar fb-try'; fb.innerHTML = msg; }
-      speakText(msg, q.isEng ? 'en-US' : 'tr-TR', false);
+      if (!q.isEng) playVoiceClip('v_try', msg, 'tr-TR', false);
+      else speakText(msg, 'en-US', false);
     }
   }
 
@@ -983,7 +1058,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
         '<button class="pill-btn btn-voice" style="margin-bottom:10px;font-size:15px;padding:8px 16px;" onclick="window.UZM.readStory()">&#128266; Hikayeyi Sesli Oku</button><br/>' +
         '<button class="big-ok-btn" onclick="' + btnAct + '">' + btnTxt + '</button>' +
       '</div></div>';
-    speakText(ch.title + '. ' + ch.fullText, 'tr-TR', false);
+    playVoiceClip('v_story' + (ch.id + 1), ch.title + '. ' + ch.fullText, 'tr-TR', false);
   }
 
   function openTreasureReward() {
@@ -992,7 +1067,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     var won = lockedList.length > 0 ? pickOne(lockedList) : pickOne(STICKER_CATALOG);
     if (!arrayHas(state.stickers, won.id)) { state.stickers.push(won.id); saveState(); updateTopBar(); }
     burstCelebration(20);
-    speakText('Hazine sandığı açıldı! Yeni çıkartman ' + won.name, 'tr-TR', false);
+    playVoiceClip('v_chest', 'Hazine sandığı açıldı! Yeni çıkartman ' + won.name, 'tr-TR', false);
     var rewardArt = BUDDY_IMGS[won.svg] ? ('<img class="story-modal-img" style="width:130px;height:130px;" src="' + BUDDY_IMGS[won.svg] + '" alt="' + won.name + '" />') : ('<div class="chest-anim" style="width:130px;height:130px;margin:0 auto;">' + SVGS[won.svg] + '</div>');
     $('modalRoot').innerHTML = '<div class="modal-bg"><div class="modal-card"><h2 class="modal-title">&#10024; Hazine Sandığı Açıldı! &#10024;</h2><p style="font-size:17px;margin:0 0 8px 0;color:#6b21a8;font-weight:bold;">5 doğru bildin! Yeni sihirli çıkartman:</p>' + rewardArt + '<div style="font-size:23px;font-weight:bold;color:#b45309;margin:8px 0;">' + won.name + '</div><button class="big-ok-btn" onclick="window.UZM.closeModal(true)">Devam Et!</button></div></div>';
   }
@@ -1024,19 +1099,19 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     $('modalRoot').innerHTML = '<div class="modal-bg"><div class="modal-card"><h2 class="modal-title">&#128202; MEB Maarif Modeli Gelişim Raporu</h2><p style="font-size:15px;margin:0 0 10px 0;font-weight:bold;color:#4c1d95;">Toplam Yıldız: ' + state.stars + ' &bull; Matematik: ' + state.mathRight + ' &bull; İngilizce: ' + state.engRight + '<br/>Hikaye: ' + ch.tag + ' (' + ch.title + ')</p>' + rows + '<button class="big-ok-btn" onclick="window.UZM.closeModal(false)">Kapat</button></div></div>';
   }
 
-  function closeModal(goNext) { $('modalRoot').innerHTML = ''; if (goNext && state.mode !== 'home') nextQuestion(); }
+  function closeModal(goNext) { stopVoiceSprite(); $('modalRoot').innerHTML = ''; if (goNext && state.mode !== 'home') nextQuestion(); }
   function pokeBuddy() { playBuddySound(); var el = $('qBuddy') || $('miniBuddy'); if (el) { var base = el.id === 'qBuddy' ? 'q-buddy' : 'mini-buddy'; el.className = base; window.setTimeout(function() { el.className = base + ' hop-anim'; }, 20); } }
 
   window.UZM = {
-    goHome: function() { playBuddySound(); renderHome(); },
+    goHome: function() { stopVoiceSprite(); playBuddySound(); renderHome(); },
     setWorld: function(w) { state.world = w; saveState(); playBuddySound(); renderHome(); },
     setBuddy: function(id) { state.buddy = id; saveState(); playBuddySound(); renderHome(); for (var i = 0; i < BUDDIES.length; i++) if (BUDDIES[i].id === id) speakText('Merhaba! Ben ' + BUDDIES[i].name + '. Hyrule macerasına hazır mısın?', 'tr-TR', false); },
-    startGame: function(mode) { playBuddySound(); state.mode = mode; nextQuestion(); },
+    startGame: function(mode) { stopVoiceSprite(); playBuddySound(); state.mode = mode; nextQuestion(); },
     toggleLevel: function() { var idx = 0; for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i] === state.level) idx = i; state.level = LEVELS[(idx + 1) % LEVELS.length]; saveState(); playBuddySound(); updateTopBar(); if (state.mode === 'home') renderHome(); else nextQuestion(); },
     toggleMusic: function() { state.music = !state.music; saveState(); updateTopBar(); if (state.music) startBgmIfEnabled(); else stopBgm(); },
-    toggleVoice: function() { state.voice = !state.voice; saveState(); updateTopBar(); if (state.voice) speakText('Sesli okuma açıldı', 'tr-TR', true); },
+    toggleVoice: function() { state.voice = !state.voice; saveState(); updateTopBar(); if (state.voice) playVoiceClip('v_praise1', 'Sesli okuma açıldı', 'tr-TR', true); else stopVoiceSprite(); },
     openStory: function() { openStoryModal(false); },
-    readStory: function() { var ch = getCurrentChapter(); speakText(ch.title + '. ' + ch.fullText, 'tr-TR', true); },
+    readStory: function() { var ch = getCurrentChapter(); playVoiceClip('v_story' + (ch.id + 1), ch.title + '. ' + ch.fullText, 'tr-TR', true); },
     tapItem: tapItem, checkAnswer: checkAnswer, openAlbum: openStickerAlbum, openReport: openParentReport, closeModal: closeModal, pokeBuddy: pokeBuddy,
     readPrompt: function() { if (state.currentQ) speakText(state.currentQ.speak || state.currentQ.prompt, state.currentQ.isEng ? 'en-US' : 'tr-TR', true); }
   };
