@@ -12,8 +12,7 @@
   <title>Nil Burçe'nin Unicorn &amp; Hyrule Akademisi (MEB)</title>
   <style type="text/css">
 * { -webkit-box-sizing: border-box; box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-html { margin: 0; padding: 0; width: 100%; min-height: 100%; background-color: #bfe6ff; }
-body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', 'Trebuchet MS', Arial, sans-serif; color: #361d5c; background-color: #bfe6ff; background-image: url('bg-kingdom.jpg'); background-size: cover; background-position: center top; background-repeat: no-repeat; overflow-x: hidden; }
+html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', 'Trebuchet MS', Arial, sans-serif; color: #361d5c; background-color: #d9eeff; background-image: -webkit-linear-gradient(180deg, #b8e4ff 0%, #e7d9ff 50%, #ffd9ef 100%); background-image: linear-gradient(180deg, #b8e4ff 0%, #e7d9ff 50%, #ffd9ef 100%); overflow-x: hidden; }
 .scenery-bg { display: none; }
 .hero-photo { width: 100%; height: 100%; display: block; -webkit-border-radius: 50%; border-radius: 50%; }
 .btn-story { background-color: #fef3c7; border-color: #d97706; color: #78350f; }
@@ -329,33 +328,23 @@ body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalk
     v_praise_en: [147.56, 153.89], v_levelup: [154.41, 158.62],
     v_chest: [159.14, 164.89], v_try: [165.41, 169.60]
   };
-  var voiceEl = null, voiceReady = false, spriteEnd = 0, spriteTimer = null, pendingClip = null;
+  if (isIOS8) state.music = false;
+  var voiceEl = null, voiceReady = false, spriteEnd = 0, spriteTimer = null;
 
   function initVoiceEl() {
     if (voiceEl) return voiceEl;
     try {
       voiceEl = new window.Audio();
-      voiceEl.preload = 'none';
+      voiceEl.preload = 'metadata';
       voiceEl.src = 'sesler.mp3';
-      voiceEl.addEventListener('loadedmetadata', function() {
-        voiceReady = true;
-        if (pendingClip) {
-          var c = pendingClip; pendingClip = null;
-          try {
-            voiceEl.currentTime = c[0];
-            spriteEnd = c[1];
-            voiceEl.play();
-            startSpriteWatch();
-          } catch (e) {}
-        }
-      }, false);
+      voiceEl.addEventListener('loadedmetadata', function() { voiceReady = true; }, false);
     } catch (e) { voiceEl = null; }
     return voiceEl;
   }
 
   function stopVoiceSprite() {
     if (spriteTimer) { window.clearInterval(spriteTimer); spriteTimer = null; }
-    spriteEnd = 0; pendingClip = null;
+    spriteEnd = 0;
     try { if (voiceEl && !voiceEl.paused) voiceEl.pause(); } catch (e) {}
   }
 
@@ -367,7 +356,7 @@ body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalk
           stopVoiceSprite();
         }
       } catch (e) { stopVoiceSprite(); }
-    }, 80);
+    }, 100);
   }
 
   function playVoiceClip(clipKey, fallbackText, fallbackLang, forceSpeak) {
@@ -377,21 +366,14 @@ body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalk
     try { if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (e0) {}
     if (seg) {
       var el = initVoiceEl();
-      if (el) {
+      if (el && (voiceReady || el.readyState >= 1)) {
         try {
-          if (voiceReady || el.readyState >= 1) {
-            voiceReady = true;
-            el.currentTime = seg[0];
-            spriteEnd = seg[1];
-            el.play();
-            startSpriteWatch();
-            return;
-          } else {
-            pendingClip = seg;
-            el.load();
-            el.play();
-            return;
-          }
+          voiceReady = true;
+          el.currentTime = seg[0];
+          spriteEnd = seg[1];
+          el.play();
+          startSpriteWatch();
+          return;
         } catch (e) {}
       }
     }
@@ -414,35 +396,6 @@ body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalk
       }
     }
     return best || exact || fallback;
-  }
-
-  var firstTapDone = false;
-  function handleFirstTap() {
-    if (firstTapDone) return;
-    firstTapDone = true;
-    getAudio();
-    if (!speechUnlocked) {
-      try {
-        if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-          loadVoices();
-          var u = new window.SpeechSynthesisUtterance(' ');
-          u.volume = 0;
-          u.rate = isIOS8 ? 0.25 : 1;
-          activeUtter = u;
-          window.speechSynthesis.speak(u);
-          speechUnlocked = true;
-        }
-      } catch (e) {}
-    }
-    try {
-      document.removeEventListener('touchend', handleFirstTap, false);
-      document.removeEventListener('click', handleFirstTap, false);
-    } catch (e2) {}
-  }
-
-  if (document.addEventListener) {
-    document.addEventListener('touchend', handleFirstTap, false);
-    document.addEventListener('click', handleFirstTap, false);
   }
 
   function playBell(freq, delaySec, durSec, vol, wave) {
@@ -692,7 +645,7 @@ body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalk
 
   function updateTopBar() {
     $('starCount').innerHTML = state.stars;
-    $('miniBuddy').innerHTML = buddyPhoto(state.buddy);
+    $('miniBuddy').innerHTML = SVGS[state.buddy] || SVGS.unicorn;
     $('btnLevel').innerHTML = 'Seviye ' + LEVEL_NAMES[state.level];
     $('btnMusic').innerHTML = state.music ? '&#127925; Müzik' : '&#128263; Müzik';
     $('btnMusic').className = state.music ? 'pill-btn btn-music' : 'pill-btn btn-music btn-off';
@@ -716,7 +669,7 @@ body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalk
     var buddyHtml = '';
     for (var i = 0; i < BUDDIES.length; i++) {
       var b = BUDDIES[i];
-      buddyHtml += '<div class="' + (b.id === state.buddy ? 'buddy-choice active' : 'buddy-choice') + '" onclick="window.UZM.setBuddy(\'' + b.id + '\')">' + buddyPhoto(b.id) + '<span class="buddy-label">' + b.name + '</span></div>';
+      buddyHtml += '<div class="' + (b.id === state.buddy ? 'buddy-choice active' : 'buddy-choice') + '" onclick="window.UZM.setBuddy(\'' + b.id + '\')">' + SVGS[b.id] + '<span class="buddy-label">' + b.name + '</span></div>';
     }
     var ch = getCurrentChapter();
     var pct = ch.id >= 4 ? 100 : Math.min(100, Math.round(((state.stars - ch.need) / (ch.nextNeed - ch.need)) * 100));
