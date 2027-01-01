@@ -12,8 +12,9 @@
   <title>Nil Burçe'nin Unicorn &amp; Hyrule Akademisi (MEB)</title>
   <style type="text/css">
 * { -webkit-box-sizing: border-box; box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', 'Trebuchet MS', Arial, sans-serif; color: #361d5c; background-color: #bfe6ff; background-image: url('bg-kingdom.jpg'); background-size: cover; background-position: center bottom; background-repeat: no-repeat; background-attachment: fixed; overflow-x: hidden; }
-.scenery-bg { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; pointer-events: none; overflow: hidden; background-color: rgba(255,250,240,0.16); }
+html { margin: 0; padding: 0; width: 100%; min-height: 100%; background-color: #bfe6ff; }
+body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', 'Trebuchet MS', Arial, sans-serif; color: #361d5c; background-color: #bfe6ff; background-image: url('bg-kingdom.jpg'); background-size: cover; background-position: center top; background-repeat: no-repeat; overflow-x: hidden; }
+.scenery-bg { display: none; }
 .hero-photo { width: 100%; height: 100%; display: block; -webkit-border-radius: 50%; border-radius: 50%; }
 .btn-story { background-color: #fef3c7; border-color: #d97706; color: #78350f; }
 .story-card { background-color: rgba(255,251,235,0.96); border: 3px solid #f59e0b; -webkit-border-radius: 20px; border-radius: 20px; padding: 10px 12px; margin: 10px 0 4px 0; text-align: left; overflow: hidden; -webkit-box-shadow: 0 4px 0 #d97706; box-shadow: 0 4px 0 #d97706; }
@@ -328,60 +329,71 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     v_praise_en: [147.56, 153.89], v_levelup: [154.41, 158.62],
     v_chest: [159.14, 164.89], v_try: [165.41, 169.60]
   };
-  var voiceEl = null, voiceElUnlocked = false, spriteEnd = 0, spriteTimer = null;
+  var voiceEl = null, voiceReady = false, spriteEnd = 0, spriteTimer = null, pendingClip = null;
 
   function initVoiceEl() {
     if (voiceEl) return voiceEl;
     try {
-      voiceEl = new window.Audio('sesler.mp3');
-      voiceEl.preload = 'auto';
+      voiceEl = new window.Audio();
+      voiceEl.preload = 'none';
+      voiceEl.src = 'sesler.mp3';
+      voiceEl.addEventListener('loadedmetadata', function() {
+        voiceReady = true;
+        if (pendingClip) {
+          var c = pendingClip; pendingClip = null;
+          try {
+            voiceEl.currentTime = c[0];
+            spriteEnd = c[1];
+            voiceEl.play();
+            startSpriteWatch();
+          } catch (e) {}
+        }
+      }, false);
     } catch (e) { voiceEl = null; }
     return voiceEl;
   }
 
   function stopVoiceSprite() {
     if (spriteTimer) { window.clearInterval(spriteTimer); spriteTimer = null; }
-    spriteEnd = 0;
+    spriteEnd = 0; pendingClip = null;
     try { if (voiceEl && !voiceEl.paused) voiceEl.pause(); } catch (e) {}
   }
 
-  function unlockVoiceSprite() {
-    if (voiceElUnlocked) return;
-    var el = initVoiceEl();
-    if (!el) return;
-    try {
-      el.volume = 1.0;
-      el.currentTime = 0;
-      var p = el.play();
-      voiceElUnlocked = true;
-      window.setTimeout(function() {
-        try { if (spriteEnd === 0 && !el.paused) el.pause(); } catch (e2) {}
-      }, 180);
-      if (p && p['catch']) p['catch'](function() {});
-    } catch (e) {}
+  function startSpriteWatch() {
+    if (spriteTimer) window.clearInterval(spriteTimer);
+    spriteTimer = window.setInterval(function() {
+      try {
+        if (!voiceEl || voiceEl.paused || voiceEl.currentTime >= spriteEnd) {
+          stopVoiceSprite();
+        }
+      } catch (e) { stopVoiceSprite(); }
+    }, 80);
   }
 
   function playVoiceClip(clipKey, fallbackText, fallbackLang, forceSpeak) {
     if (!state.voice && !forceSpeak) return;
     var seg = VOICE_SPRITES[clipKey];
-    var el = initVoiceEl();
     stopVoiceSprite();
     try { if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (e0) {}
-    if (seg && el && el.readyState >= 1) {
-      try {
-        el.currentTime = seg[0];
-        spriteEnd = seg[1];
-        var pr = el.play();
-        if (pr && pr['catch']) pr['catch'](function() {});
-        spriteTimer = window.setInterval(function() {
-          try {
-            if (!el || el.paused || el.currentTime >= spriteEnd) {
-              stopVoiceSprite();
-            }
-          } catch (e3) { stopVoiceSprite(); }
-        }, 55);
-        return;
-      } catch (e) {}
+    if (seg) {
+      var el = initVoiceEl();
+      if (el) {
+        try {
+          if (voiceReady || el.readyState >= 1) {
+            voiceReady = true;
+            el.currentTime = seg[0];
+            spriteEnd = seg[1];
+            el.play();
+            startSpriteWatch();
+            return;
+          } else {
+            pendingClip = seg;
+            el.load();
+            el.play();
+            return;
+          }
+        } catch (e) {}
+      }
     }
     if (fallbackText) speakText(fallbackText, fallbackLang || 'tr-TR', forceSpeak);
   }
@@ -404,26 +416,33 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     return best || exact || fallback;
   }
 
-  function unlockSpeech() {
-    unlockVoiceSprite();
-    if (speechUnlocked) return;
+  var firstTapDone = false;
+  function handleFirstTap() {
+    if (firstTapDone) return;
+    firstTapDone = true;
+    getAudio();
+    if (!speechUnlocked) {
+      try {
+        if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+          loadVoices();
+          var u = new window.SpeechSynthesisUtterance(' ');
+          u.volume = 0;
+          u.rate = isIOS8 ? 0.25 : 1;
+          activeUtter = u;
+          window.speechSynthesis.speak(u);
+          speechUnlocked = true;
+        }
+      } catch (e) {}
+    }
     try {
-      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-        loadVoices();
-        var u = new window.SpeechSynthesisUtterance(' ');
-        u.volume = 0;
-        u.rate = isIOS8 ? 0.25 : 1;
-        activeUtter = u;
-        window.speechSynthesis.speak(u);
-        speechUnlocked = true;
-      }
-    } catch (e) {}
+      document.removeEventListener('touchend', handleFirstTap, false);
+      document.removeEventListener('click', handleFirstTap, false);
+    } catch (e2) {}
   }
 
   if (document.addEventListener) {
-    document.addEventListener('touchstart', function() { getAudio(); initVoiceEl(); }, false);
-    document.addEventListener('touchend', function() { getAudio(); unlockSpeech(); }, false);
-    document.addEventListener('click', function() { getAudio(); unlockSpeech(); }, false);
+    document.addEventListener('touchend', handleFirstTap, false);
+    document.addEventListener('click', handleFirstTap, false);
   }
 
   function playBell(freq, delaySec, durSec, vol, wave) {
