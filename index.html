@@ -190,7 +190,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
         <span id="miniBuddy" class="mini-buddy" onclick="window.UZM.pokeBuddy()"></span>
         <button id="btnHome" class="pill-btn btn-home" style="display:none;" onclick="window.UZM.goHome()">&#127968; Ana Sayfa</button>
         <span class="stat-badge">&#11088; <span id="starCount">0</span></span>
-        <span class="ver-tag">v5.4</span>
+        <span class="ver-tag" onclick="window.UZM.soundTest()">v5.5</span>
       </div>
       <div class="top-right">
         <button class="pill-btn btn-story" onclick="window.UZM.openStory()">&#128214; Hikaye</button>
@@ -480,19 +480,112 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     } catch (e) { return null; }
   }
 
-  // iOS 8 ses dosyasini ancak bir dokunus sirasinda yukler; ilk dokunusta hepsinin kilidini ac.
-  if (isIOS8) {
-    var primeVoice = function() {
-      document.removeEventListener('click', primeVoice, true);
-      for (var name in VOICE_FILES) if (VOICE_FILES.hasOwnProperty(name)) {
-        try { var el = initVoiceEl(name); if (el) { el.preload = 'metadata'; el.load(); } } catch (e) {}
-      }
+  // --- iOS 8: kayitlar Web Audio ile calinir (ana ekran uygulamasinda <audio> guvenilir degil).
+  // mp3 bir kez indirilir; her cumle icin sadece gereken parcasi cozulur, boylece bellek dolmaz.
+  var recData = {}, recStatus = {}, waSrc = null, waTimer = null, waToken = 0, waWaiting = null, waLast = '-';
+
+  function loadRecording(name, next) {
+    recStatus[name] = 'yukleniyor';
+    var x = new window.XMLHttpRequest();
+    var done = function(st) {
+      if (!x) return;
+      x = null; recStatus[name] = st;
+      if (waWaiting && waWaiting.name === name) { var w = waWaiting; waWaiting = null; if (recData[name]) playSlice(name, w.seg); else finishSprite(); }
+      if (next) next();
     };
-    document.addEventListener('click', primeVoice, true);
+    try {
+      x.open('GET', VOICE_FILES[name], true);
+      x.responseType = 'arraybuffer';
+      x.onload = function() {
+        if ((x.status === 200 || x.status === 0) && x.response && x.response.byteLength > 1000) {
+          recData[name] = new window.Uint8Array(x.response); done('hazir (' + Math.round(recData[name].length / 1024) + ' KB)');
+        } else done('HATA ' + x.status);
+      };
+      x.onerror = function() { done('HATA baglanti'); };
+      x.send();
+    } catch (e) { done('HATA ' + e.message); }
+  }
+
+  // mp3 cerceve basligini oku: [cerceve uzunlugu, cerceve suresi (sn)] ya da null.
+  function mp3Frame(d, p) {
+    if (p + 4 > d.length || d[p] !== 0xFF || (d[p + 1] & 0xE6) !== 0xE2) return null;
+    var v1 = ((d[p + 1] >> 3) & 3) === 3, bi = d[p + 2] >> 4, si = (d[p + 2] >> 2) & 3;
+    if (!bi || bi === 15 || si === 3 || ((d[p + 1] >> 3) & 3) < 2) return null;
+    var br = (v1 ? [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320] : [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[bi] * 1000;
+    var sr = (v1 ? [44100,48000,32000] : [22050,24000,16000])[si];
+    return [Math.floor((v1 ? 144 : 72) * br / sr) + ((d[p + 2] >> 1) & 1), (v1 ? 1152 : 576) / sr];
+  }
+  function findFrame(d, p) {
+    for (; p < d.length - 4; p++) {
+      var f = mp3Frame(d, p);
+      if (f && (p + f[0] >= d.length - 4 || mp3Frame(d, p + f[0]))) return p;
+    }
+    return -1;
+  }
+
+  // Gercek bayt/saniye: basliktaki deger dolgu baytlari yuzunden kayabilir, cerceveleri sayarak bul.
+  var recTiming = {};
+  function getTiming(name) {
+    if (recTiming[name]) return recTiming[name];
+    var d = recData[name], p = findFrame(d, 0), f = mp3Frame(d, p), start = p + f[0], secs = 0;
+    p = start;
+    while ((f = mp3Frame(d, p))) { p += f[0]; secs += f[1]; }
+    recTiming[name] = { start: start, rate: (p - start) / secs };
+    return recTiming[name];
+  }
+
+  function playSlice(name, seg) {
+    var d = recData[name], ctx = getAudio(), token = ++waToken;
+    if (!d || !ctx) { waLast = ctx ? 'kayit yok' : 'ses sistemi yok'; finishSprite(); return; }
+    var tm = getTiming(name), first = tm.start, rate = tm.rate;
+    var a = findFrame(d, Math.max(first, Math.floor(first + (seg[0] - 0.25) * rate)));
+    var b = Math.min(d.length, Math.ceil(first + (seg[1] + 0.25) * rate));
+    var offset = Math.max(0, seg[0] - (a - first) / rate), dur = seg[1] - seg[0] + 0.05;
+    waLast = 'cozuluyor';
+    ctx.decodeAudioData(d.buffer.slice(a, b), function(buf) {
+      if (token !== waToken) return;
+      try {
+        waSrc = ctx.createBufferSource(); waSrc.buffer = buf; waSrc.connect(ctx.destination);
+        waSrc.start(0, offset, dur);
+        waLast = 'caldi ' + name + ' ' + seg[0];
+      } catch (e) { waLast = 'HATA calma ' + e.message; }
+      waTimer = window.setTimeout(finishSprite, dur * 1000 + 80);
+    }, function() { if (token === waToken) { waLast = 'HATA cozme ' + name; finishSprite(); } });
+  }
+
+  if (isIOS8) {
+    loadRecording('sayilar', function() { loadRecording('sorular', function() { loadRecording('masal'); }); });
+    // iOS sesi ancak dokunusla acar; gercekten acilana kadar her dokunusta dene.
+    var unlockAudio = function() {
+      var ctx = getAudio();
+      if (!ctx) return;
+      if (ctx.currentTime > 0) {
+        document.removeEventListener('touchend', unlockAudio, true);
+        document.removeEventListener('click', unlockAudio, true);
+        return;
+      }
+      try { var s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); } catch (e) {}
+    };
+    document.addEventListener('touchend', unlockAudio, true);
+    document.addEventListener('click', unlockAudio, true);
+  }
+
+  // Surum yazisina dokununca: bir kayit cal, sonra durumu goster.
+  function soundTest() {
+    playVoiceClip('v_praise1', 'Ses testi', 'tr-TR', true);
+    window.setTimeout(function() {
+      var s = 'iOS 8: ' + (isIOS8 ? 'evet' : 'hayir') + '\nSesli: ' + (state.voice ? 'acik' : 'KAPALI');
+      for (var n in VOICE_FILES) if (VOICE_FILES.hasOwnProperty(n)) s += '\n' + VOICE_FILES[n] + ': ' + (recStatus[n] || '-');
+      s += '\nSes saati: ' + (audioCtx ? audioCtx.currentTime.toFixed(1) : 'yok') + '\nSon: ' + waLast;
+      window.alert(s);
+    }, 2500);
   }
 
   function stopVoiceSprite() {
     if (spriteTimer) { window.clearInterval(spriteTimer); spriteTimer = null; }
+    if (waTimer) { window.clearTimeout(waTimer); waTimer = null; }
+    waToken++; waWaiting = null;
+    if (waSrc) { try { waSrc.stop(0); } catch (e0) {} waSrc = null; }
     spriteEnd = 0; spriteSeekPending = false; praisePlaying = false; queuedRec = null;
     try { if (voiceEl && !voiceEl.paused) voiceEl.pause(); } catch (e) {}
   }
@@ -507,31 +600,25 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     if (spriteTimer) window.clearInterval(spriteTimer);
     spriteTimer = window.setInterval(function() {
       try {
-        if (spriteSeekPending && voiceEl && !voiceEl.paused && !voiceEl.error) {
-          if (voiceEl.readyState < 1) return;
-          var ct = voiceEl.currentTime;
-          if (ct < spriteStart - 0.3 || ct >= spriteEnd) {
-            if (!voiceEl.seeking) voiceEl.currentTime = spriteStart;
-            return;
-          }
-          spriteSeekPending = false;
-        }
         if (!voiceEl || voiceEl.error || voiceEl.paused || voiceEl.currentTime >= spriteEnd) finishSprite();
       } catch (e) { stopVoiceSprite(); }
     }, 60);
   }
 
-  // Sadece dosya hazirsa (ya da iOS 8'de) calar; calamazsa false doner.
+  // Calabilirse (ya da iOS 8'de dosya inince calacaksa) true doner.
   function playSprite(name, seg) {
+    if (isIOS8) {
+      if (recData[name]) { playSlice(name, seg); return true; }
+      if (/^HATA/.test(recStatus[name] || '')) loadRecording(name);
+      waWaiting = { name: name, seg: seg };
+      return true;
+    }
     var el = initVoiceEl(name);
-    if (!el) return false;
-    var ready = el.readyState >= 1;
-    if (!ready && !isIOS8) return false;
+    if (!el || el.readyState < 1) return false;
     try {
       voiceEl = el;
-      if (ready) el.currentTime = seg[0];
+      el.currentTime = seg[0];
       spriteStart = seg[0]; spriteEnd = seg[1];
-      spriteSeekPending = isIOS8;
       el.play();
       startSpriteWatch();
       return true;
@@ -549,7 +636,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
   }
 
   function playRecorded(text) {
-    if (praisePlaying && spriteTimer) { queuedRec = text; return; }
+    if (praisePlaying) { queuedRec = text; return; }
     var key = recordedKey(text), file = REC_CLIPS.sayilar.hasOwnProperty(key) ? 'sayilar' : 'sorular';
     stopVoiceSprite();
     if (REC_CLIPS[file].hasOwnProperty(key)) playSprite(file, REC_CLIPS[file][key]);
@@ -1277,6 +1364,7 @@ html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
     openStory: function() { openStoryModal(false); },
     readStory: function() { var ch = getCurrentChapter(); playVoiceClip('v_story' + (ch.id + 1), ch.title + '. ' + ch.fullText, 'tr-TR', true); },
     tapItem: tapItem, checkAnswer: checkAnswer, openAlbum: openStickerAlbum, openReport: openParentReport, closeModal: closeModal, pokeBuddy: pokeBuddy,
+    soundTest: soundTest,
     readPrompt: function() { stopVoiceSprite(); if (state.currentQ) speakText(state.currentQ.speak || state.currentQ.prompt, state.currentQ.isEng ? 'en-US' : 'tr-TR', true); }
   };
 
