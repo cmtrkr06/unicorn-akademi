@@ -5,24 +5,19 @@
   const KEY = 'unicorn_zelda_meb_v4', NAME = 'Nil Burçe', ROUND = 8;
   const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l3 6.600 7.200.800-5.400 4.800 1.600 7.100L12 17.600l-6.400 3.700 1.600-7.100L1.800 9.400 9 8.600z"/></svg>';
 
-  // ---------- Bu surumun kendi kadrosu ve dili ----------
-  S.triforce = S.n_crystal;
-  const own = (s) => String(s || '').replace(/Hyrule saati/g, 'Duvar saati').replace(/ in Hyrule/g, '').replace(/Link/g, 'Fındık').replace(/Triforce/g, 'Ay Kristali').replace(/Rupi/g, 'Mücevher').replace(/rupiye/g, 'mücevhere');
+  // ---------- Kadro: unicorn ve Hyrule arkadaslari + Findik ve Kral Aydin ----------
   const CAST = [
-    { id: 'findik', name: 'Fındık', hi: 'Ben Fındık! Fenerim hazır, gidelim mi?' }, { id: 'aydin', name: 'Kral Aydın', hi: 'Ben Kral Aydın! Işığım yolunu aydınlatsın!' },
-    { id: 'unicorn', name: 'Unicorn', hi: 'Ben Unicorn! Kanatlarıma tutun!' }, { id: 'link', name: 'Cesur Şövalye', hi: 'Ben Cesur Şövalye! Maceraya hazırım!' },
-    { id: 'zelda', name: 'Prenses', hi: 'Ben Prenses! Birlikte keşfedelim!' }, { id: 'navi', name: 'Orman Perisi', hi: 'Ben Orman Perisi! Beni takip et!' }
+    { id: 'unicorn', name: 'Unicorn', hi: 'Ben Unicorn! Kanatlarıma tutun!' }, { id: 'zelda', name: 'Zelda', hi: 'Ben Zelda! Birlikte keşfedelim!' },
+    { id: 'link', name: 'Link', hi: 'Ben Link! Maceraya hazırım!' }, { id: 'navi', name: 'Peri Navi', hi: 'Ben Navi! Beni takip et!' }, { id: 'korok', name: 'Korok', hi: 'Ben Korok! Saklambaç oynayalım mı?' },
+    { id: 'findik', name: 'Fındık', hi: 'Ben Fındık! Fenerim hazır, gidelim mi?' }, { id: 'aydin', name: 'Kral Aydın', hi: 'Ben Kral Aydın! Işığım yolunu aydınlatsın!' }
   ];
-  const photo = (id) => NB.PORTRAITS[id] || `<img src="${NB.BUDDY_IMGS[id] || 'hero-unicorn.jpg'}" alt="">`;
-  const SNAME = { s_triforce: 'Büyük Kristal', s_link: 'Cesur Şövalye', s_zelda: 'Prenses', s_navi: 'Orman Perisi', s_korok: 'Yaprak Ruhu', s_rupee_g: 'Yeşil Mücevher', s_rupee_p: 'Pembe Mücevher', s_rainbow: 'Gökkuşağı' };
-  const sticker = (c) => ({ name: SNAME[c.id] || c.name, art: NB.BUDDY_IMGS[c.svg] ? `<img src="${NB.BUDDY_IMGS[c.svg]}" alt="">` : S[c.svg] });
-  const story = NB.STORY_CHAPTERS.slice(5).map((c) => ({ ...c, need: 0 }));
-  NB.STORY_CHAPTERS.length = 0; NB.STORY_CHAPTERS.push(...story);
-
+  const photo = (id) => NB.PORTRAITS[id] || (id === 'korok' ? S.korok : `<img src="${NB.BUDDY_IMGS[id] || 'hero-unicorn.jpg'}" alt="">`);
+  const chArt = (c) => c.portrait ? photo(c.portrait) : `<img src="${c.img}" alt="">`;
+  const sticker = (c) => ({ name: c.name, art: NB.BUDDY_IMGS[c.svg] && c.svg !== 'korok' ? `<img src="${NB.BUDDY_IMGS[c.svg]}" alt="">` : S[c.svg] });
   // ---------- Dersler ----------
   const B = (id, world, icon, title, desc) => ({ id, world, icon, title, desc, base: true });
   const BASE = [
-    B('m_count', 'math', 'rupee_green', 'Sayma', 'Sayılar, ritmik sayma'), B('m_add', 'math', 'unicorn', 'Toplama', 'Birlikte kaç eder?'), B('m_sub', 'math', 'heart', 'Uçan Kalpler', 'Çıkarma'), B('m_compare', 'math', 'n_crystal', 'Karşılaştırma', 'Az mı, çok mu?'),
+    B('m_count', 'math', 'rupee_green', 'Sayma', 'Sayılar, ritmik sayma'), B('m_add', 'math', 'unicorn', 'Toplama', 'Birlikte kaç eder?'), B('m_sub', 'math', 'heart', 'Uçan Kalpler', 'Çıkarma'), B('m_compare', 'math', 'triforce', 'Karşılaştırma', 'Az mı, çok mu?'),
     B('m_pattern', 'math', 'rainbow', 'Örüntü', 'Kuralı bul'), B('m_missing', 'math', 'star', 'Sayı Köprüsü', 'Kayıp sayı'), B('m_shapes', 'math', 'shape_triangle', 'Şekiller ve Saat', 'Geometri'), B('m_data', 'math', 'chart_icon', 'Hazine Grafiği', 'Veri okuma'),
     B('e_t1', 'eng', 'w_school', '1. School Life', 'Okul'), B('e_t2', 'eng', 'w_pencil', '2. Classroom', 'Renk ve sayı'), B('e_t3', 'eng', 'w_sun', '3. Personal Life', 'Vücut ve hava'), B('e_t4', 'eng', 'f_mother', '4. Family Life', 'Aile'), B('e_t5', 'eng', 'an_cat', '5. Homes & Pets', 'Ev ve hayvan'), B('e_t6', 'eng', 'fd_apple', '6. Food & Phonics', 'Yiyecek ve harf')
   ];
@@ -33,7 +28,7 @@
   const QUEST = [...NB.QUEST, ...BASE.map((l) => l.id), 'p_rain'];
 
   // ---------- Kayit ----------
-  const st = { stars: 0, mathRight: 0, engRight: 0, newRight: 0, streak: 0, buddy: 'findik', level: 'kolay', world: 'math', music: true, voice: true, recorded: false, stickers: [], skillHits: {}, skillMiss: {}, tiers: {}, tierStreak: {}, storySeen: 0, seen: -1, mocks: [] };
+  const st = { stars: 0, mathRight: 0, engRight: 0, newRight: 0, streak: 0, buddy: 'unicorn', level: 'kolay', world: 'math', music: true, voice: true, recorded: false, stickers: [], skillHits: {}, skillMiss: {}, tiers: {}, tierStreak: {}, storySeen: 0, seenCh: -1, mocks: [] };
   try { Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   const tierOf = (id) => Math.min(5, Math.max(1, st.tiers[id] || 1));
@@ -96,7 +91,7 @@
     $('pages').innerHTML = NB.WORLDS.map((w) => {
       const bil = w.id === 'bilsem', hero = bil
         ? `<div class="art">${photo('aydin')}</div><div><h2>Düşünme Kampı</h2><p>Örüntü, döndürme, hafıza ve mantık çalışmaları. Deneme turunda 12 karışık soru var, acele yok.</p></div><div class="hero-btns"><button class="cta" data-mock>Deneme turu</button></div>`
-        : `<div class="art">${photo(p.ch.portrait)}</div><div><h2>${p.ch.title}</h2><p>${p.ch.shortDesc}</p><div class="meter"><i style="width:${p.pct}%"></i></div><small>${p.foot}</small></div><div class="hero-btns"><button class="cta" data-story>Hikâyeyi dinle</button><button class="cta alt" data-go="quest">Karışık görev</button></div>`;
+        : `<div class="art">${chArt(p.ch)}</div><div><h2>${p.ch.title}</h2><p>${p.ch.shortDesc}</p><div class="meter"><i style="width:${p.pct}%"></i></div><small>${p.foot}</small></div><div class="hero-btns"><button class="cta" data-story>Hikâyeyi dinle</button><button class="cta alt" data-go="quest">Karışık görev</button></div>`;
       return `<div class="page" data-page="${w.id}"><div class="in"><div class="glass hero">${hero}</div><div class="isles">${ALL.filter((l) => l.world === w.id).map((l, i) => `<button class="isle" style="--i:${i}" data-go="${l.id}">${!l.base && !st.tiers[l.id] && !st.tierStreak[l.id] ? '<span class="new">Yeni</span>' : ''}<span class="land">${land(w.id)}<span class="ico">${S[l.icon]}</span></span><span class="glass tag"><b>${l.title}</b><small>${l.desc}</small><span class="dots">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= tierOf(l.id) ? 'on' : ''}"></i>`).join('')}</span></span></button>`).join('')}</div></div></div>`;
     }).join('');
     goPage(st.world, false);
@@ -112,7 +107,7 @@
 
   // ---------- Ders akisi ----------
   let run = null, q = null, locked = false, counted = {}, nCount = 0, misses = 0;
-  const ENC = ['Çok yaklaştın, bir daha dene!', 'Sorun değil, birlikte bulalım!', 'Hadi bir kez daha bakalım!'], BRAVO = [`Harikasın ${NAME}!`, `Süper düşündün ${NAME}!`, 'Fındık sevinçten zıplıyor!', 'Kral Aydın gökkuşağı çiziyor!', `Aferin ${NAME}!`], BRAVO_EN = [`Great job, ${NAME}!`, 'Well done!', 'Wonderful!'];
+  const ENC = ['Çok yaklaştın, bir daha dene!', 'Sorun değil, birlikte bulalım!', 'Hadi bir kez daha bakalım!'], BRAVO = [`Harikasın ${NAME}!`, `Süper düşündün ${NAME}!`, ...NB.PRAISES_TR, 'Fındık sevinçten zıplıyor!', 'Kral Aydın gökkuşağı çiziyor!', `Aferin ${NAME}!`], BRAVO_EN = [`Great job, ${NAME}!`, 'Well done!', 'Wonderful!'];
   function make(id, t) {
     if (id === 'p_trace' || id === 'p_num') {
       const ch = id === 'p_num' ? String(t < 3 ? randInt(0, 9) : randInt(10, 20)) : pickOne([['İ', 'L', 'T', 'E', 'N', 'A'], ['O', 'K', 'U', 'R', 'M', 'I'], ['Ç', 'D', 'B', 'G', 'S', 'Y'], ['a', 'n', 'e', 't', 'i', 'l', 'k'], ['el', 'at', 'ay', 'ev', 'su']][t - 1]);
@@ -126,9 +121,8 @@
     if (!run) return; if (run.i >= run.total) return finish();
     const mock = run.mode === 'mock', id = run.mode === 'quest' ? pickOne(QUEST) : (mock ? NB.BILSEM.filter((x) => x !== 'b_recall')[run.i % 7] : run.mode), t = mock ? Math.min(4, 1 + Math.floor(run.i / 3)) : tierOf(id);
     q = make(id, t); q.id = id; q.tier = t; locked = false; counted = {}; nCount = 0; misses = 0;
-    for (const k of ['prompt', 'speak', 'subTr', 'theme']) if (q[k]) q[k] = own(q[k]);
     const r = NB.render(q), sg = $('stage'), an = $('answers');
-    sg.innerHTML = /^<div[^>]*class="[^"]*"[^>]*>.*<\/div>$/s.test(r.stage) && !/item-chip|compare-side|stone|coin|seesaw/.test(r.stage) ? r.stage : `<div class="flow">${own(r.stage)}</div>`; an.innerHTML = r.ans; sg.scrollTop = 0;
+    sg.innerHTML = /^<div[^>]*class="[^"]*"[^>]*>.*<\/div>$/s.test(r.stage) && !/item-chip|compare-side|stone|coin|seesaw/.test(r.stage) ? r.stage : `<div class="flow">${r.stage}</div>`; an.innerHTML = r.ans; sg.scrollTop = 0;
     for (const x of [sg, an]) { x.classList.remove('enter'); void x.offsetWidth; x.classList.add('enter'); }
     $('theme').textContent = mock ? `Deneme turu, soru ${run.i + 1} / ${run.total}` : q.theme; $('prompt').textContent = q.prompt; $('sub').textContent = q.subTr || ''; $('buddy').innerHTML = photo(st.buddy); $('buddy').className = 'buddy';
     $('tier').innerHTML = [1, 2, 3, 4, 5].map((k) => `<i class="${k <= t ? 'on' : ''}"></i>`).join(''); $('tier').hidden = mock; $('trackFill').style.width = `${run.i / run.total * 100}%`;
@@ -167,7 +161,7 @@
     const n = r.clean >= r.total - 1 ? 3 : (r.clean >= r.total / 2 ? 2 : 1), lock = NB.STICKER_CATALOG.filter((c) => !st.stickers.includes(c.id)); let gift = '';
     if (n >= 2 && lock.length) { const c = pickOne(lock), k = sticker(c); st.stickers.push(c.id); gift = `<p><b>Yeni çıkartma: ${k.name}</b></p><div class="pick" style="max-width:170px;margin:0 auto 12px"><div class="stk"><div class="pic">${k.art}</div></div></div>`; }
     save(); Sahne.burst(130); good(); say(['Turu bitirdin, aferin!', 'Çok güzel bir turdu!', 'Mükemmel! Üç yıldız!'][n - 1]);
-    sheet(`<h2>${['Turu bitirdin!', 'Çok güzel!', 'Mükemmel!'][n - 1]}</h2><div class="win-stars">${[1, 2, 3].map((k) => STAR.replace('<svg', `<svg class="${k <= n ? 'on' : ''}"`)).join('')}</div><p>${r.total} sorunun ${r.clean} tanesini ilk denemede bildin.</p>${gift}<div class="row"><button class="cta" data-again>Bir tur daha</button><button class="cta alt" data-x>Adalara dön</button></div>`, (b) => { if (b && 'again' in b.dataset) { start(r.mode); } else { leave(); const s = NB.story(st).index; if (s > st.seen) setTimeout(() => openStory(s), 500); } });
+    sheet(`<h2>${['Turu bitirdin!', 'Çok güzel!', 'Mükemmel!'][n - 1]}</h2><div class="win-stars">${[1, 2, 3].map((k) => STAR.replace('<svg', `<svg class="${k <= n ? 'on' : ''}"`)).join('')}</div><p>${r.total} sorunun ${r.clean} tanesini ilk denemede bildin.</p>${gift}<div class="row"><button class="cta" data-again>Bir tur daha</button><button class="cta alt" data-x>Adalara dön</button></div>`, (b) => { if (b && 'again' in b.dataset) { start(r.mode); } else { leave(); const s = NB.story(st).index; if (s > st.seenCh) setTimeout(() => openStory(s), 500); } });
   }
 
   // ---------- Kalemle yazma ve kristal yagmuru ----------
@@ -208,8 +202,8 @@
     return { el: s, close };
   }
   function openStory(i) {
-    const now = NB.story(st).index, c = NB.STORY_CHAPTERS[i]; if (now > st.seen) { st.seen = now; save(); }
-    const o = sheet(`<div class="story-art">${photo(c.portrait)}</div><h2>${c.title}</h2><p>${c.fullText}</p><div class="row">${i ? '<button class="cta alt" data-s="-1">Önceki</button>' : ''}<button class="cta" data-s="0">Dinle</button>${i < now ? '<button class="cta alt" data-s="1">Sonraki</button>' : ''}<button class="cta alt" data-x>Kapat</button></div>`, () => { token++; hush(); });
+    const now = NB.story(st).index, c = NB.STORY_CHAPTERS[i]; if (now > st.seenCh) { st.seenCh = now; save(); }
+    const o = sheet(`<div class="story-art">${chArt(c)}</div><h2>${c.title}</h2><p>${c.fullText}</p><div class="row">${i ? '<button class="cta alt" data-s="-1">Önceki</button>' : ''}<button class="cta" data-s="0">Dinle</button>${i < now ? '<button class="cta alt" data-s="1">Sonraki</button>' : ''}<button class="cta alt" data-x>Kapat</button></div>`, () => { token++; hush(); });
     const read = () => say(`${c.title}. ${c.fullText}`); o.el.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; const d = +b.dataset.s; if (d) openStory(i + d); else read(); }); read();
   }
   function openCast() { const o = sheet(`<h2>Yol arkadaşını seç</h2><div class="pick">${CAST.map((c) => `<button data-c="${c.id}" aria-pressed="${c.id === st.buddy}"><div class="pic">${photo(c.id)}</div>${c.name}</button>`).join('')}</div>`); o.el.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; const c = CAST.find((k) => k.id === b.dataset.c); st.buddy = c.id; save(); $('meArt').innerHTML = photo(c.id); o.el.querySelectorAll('[data-c]').forEach((k) => k.setAttribute('aria-pressed', k === b)); note(6); say(c.hi); }); }
@@ -243,8 +237,8 @@
 
   // ---------- Acilis ----------
   $('defs').innerHTML = `<svg width="0" height="0"><defs>${NB.DEFS}<linearGradient id="uHorn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff59d"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><linearGradient id="uMane" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset=".5" stop-color="#c084fc"/><stop offset="1" stop-color="#38bdf8"/></linearGradient><radialGradient id="uFace" cx="50%" cy="42%" r="55%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fce7f3"/></radialGradient></defs></svg>`;
-  $('cast').innerHTML = S.findik + S.aydin; Sahne.set(st.world);
-  $('start').onclick = () => { audio(); good(); music(st.music); $('intro').classList.add('off'); $('home').hidden = false; home(); setTimeout(() => $('intro').remove(), 700); const s = NB.story(st).index; if (s > st.seen) setTimeout(() => openStory(s), 900); else say(`Hoş geldin ${NAME}!`); };
+  $('cast').innerHTML = ['zelda', 'unicorn', 'link'].map((k) => `<span>${photo(k)}</span>`).join(''); Sahne.set(st.world);
+  $('start').onclick = () => { audio(); good(); music(st.music); $('intro').classList.add('off'); $('home').hidden = false; home(); setTimeout(() => $('intro').remove(), 700); const s = NB.story(st).index; if (s > st.seenCh) setTimeout(() => openStory(s), 900); else say(`Hoş geldin ${NAME}!`); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else if (ac) ac.resume().catch(() => {}); });
   document.addEventListener('gesturestart', (e) => e.preventDefault());
   if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {});
