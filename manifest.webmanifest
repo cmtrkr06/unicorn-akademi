@@ -1,0 +1,11 @@
+{
+  "name": "Nil Burçe Akademi",
+  "short_name": "Nil Burçe",
+  "lang": "tr",
+  "start_url": "ipad26.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b3a6b",
+  "theme_color": "#1b3a6b",
+  "icons": [{ "src": "apple-touch-icon.png", "sizes": "152x152", "type": "image/png" }]
+}
