@@ -113,3 +113,21 @@ svg { display: block; } .round > svg, .tools svg { width: 28px; height: 28px; fi
 @media (max-width: 900px) { .bar { flex-wrap: wrap; } .tabs { order: 3; width: 100%; justify-content: space-between; } .page { padding-top: calc(var(--top) + 172px); } .hero { grid-template-columns: 130px 1fr; } .hero .art { width: 130px; height: 130px; } .hero-btns { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } .stone { width: 84px; height: 84px; } }
 @media (max-height: 820px) { .buddy { width: 76px; height: 76px; } .ans-btn { height: 84px; font-size: 38px; } .ans-btn.icon-ans { height: 122px; min-width: 124px; } .ans-btn.icon-ans svg { width: 94px; height: 94px; } .ans-btn.icon-ans:has(.pic-lbl) svg { width: 74px; height: 74px; } .big-pic, .big-pic svg { width: 140px; height: 140px; } .mystery-pic { line-height: 128px; } .ans-btn.wide-ans { height: 62px; } }
 @media (prefers-reduced-motion: reduce) { .isle .land, .intro-cast svg { animation: none; } .sheet, .stage.enter, .answers.enter { animation-duration: .01s; } }
+
+/* ---------- Macera gorunumu: parsomen, tas ve altin ---------- */
+:root { --ink: #38281a; --soft: #6b5637; --gold: #c2943e; --title: "Palatino", "Palatino Linotype", "Book Antiqua", Georgia, serif; }
+html, body { background: #2c4a3a; }
+.glass { background: radial-gradient(circle at 20% 0, #fffaf0, #fffaf000 60%), linear-gradient(170deg, #fbf1d8f5, #ecd9aef2); -webkit-backdrop-filter: none; backdrop-filter: none; border: 2px solid var(--gold); box-shadow: inset 0 0 0 3px #fff6dfcc, inset 0 0 26px #b98a3c40, 0 10px 24px -8px #1a120899; }
+.bar .glass, .l-bar .glass { color: #f8e9c0; background: linear-gradient(#45544a, #26322b); box-shadow: inset 0 0 0 2px #0000004d, inset 0 2px 0 #ffffff26, 0 8px 20px -6px #0d1410b3; }
+.stars svg { fill: #ffcf4d; } .tabs button { font-family: var(--title); font-size: 19px; } .tabs button[aria-current="true"] { color: #3b2608; background: linear-gradient(#ffe39a, #d9a63f); box-shadow: inset 0 1px 1px #fff8; }
+.track i { background: linear-gradient(#ffe39a, #d9a63f); } .l-bar .tier i { background: #ffffff2e; } .l-bar .tier i.on { background: #ffcf4d; }
+.hero { border-radius: 26px; } .hero .art, .story-art { border: 3px solid var(--gold); box-shadow: 0 6px 16px -6px #1a1208; border-radius: 20px; } .stage { border-radius: 28px; } .bubble { border-radius: 24px; }
+.hero h2, .sheet h2, .isle b, .recall-q { font-family: var(--title); font-weight: 700; } .hero h2 { font-size: 31px; } .isle b { font-size: 19px; } .isle .tag { border-radius: 16px; } .bubble small { font-family: var(--title); font-size: 16px; }
+.cta { border: 2px solid #f0cf85; border-radius: 18px; } .cta.alt { background: #fff8e6; color: #4a3415; border-color: var(--gold); box-shadow: 0 6px 0 #a87f38; } .cta.alt:active { box-shadow: 0 1px 0 #a87f38; }
+.new { background: #a83226; border: 2px solid #f0cf85; } .buddy { border-color: #e7c377; border-radius: 24px; }
+.ans-btn { border: 2px solid #ffe9b0; border-radius: 22px; } .ans-btn.icon-ans, .ans-btn.wide-ans { --c: #fffaf0; --d: #c3a468; border-color: var(--gold); }
+.sheet, #paint { background: #f8ecd0; } .sheet { box-shadow: 0 120px 0 #f8ecd0; border-top: 4px solid var(--gold); border-radius: 30px 30px 0 0; } .sheet p { color: #54401f; font-size: 20px; } .grab::before { background: #c9ac74; } .note { color: #6b5637 !important; } .veil { background: #120d06a6; }
+.pick button, .stk { background: #fffaf0; border: 2px solid #e0c48a; border-radius: 20px; } .rep, .set { border-color: #dfc792; } .set button, .code { background: #ecd7a8; } .set button.on { background: #2f6f4c; }
+.set.line { align-items: flex-start; padding: 12px 4px; } .set.line small { display: block; color: #7a5b2a; font-weight: 700; } .set.line > div { display: flex; flex-direction: column; gap: 6px; flex: none; } .set.line button.on { background: #a83226; }
+#intro { background: linear-gradient(#10201800 25%, #0e1d15d9 78%); } #intro h1 { font-family: var(--title); font-weight: 700; letter-spacing: 0; color: #ffe9ae; text-shadow: 0 3px 0 #5a3c12, 0 8px 28px #0c1710; } #intro p { font-family: var(--title); font-size: 26px; }
+.intro-cast span { border-color: #e9c678; border-radius: 50%; box-shadow: 0 0 0 4px #5a3c12, 0 18px 34px -8px #0c1710; } #start { font-family: var(--title); border: 2px solid #fff0c0; border-radius: 22px; }

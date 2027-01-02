@@ -51,14 +51,38 @@
   }
   const PENTA = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784, 880, 1046.5], note = (n) => tone(PENTA[(n + 4) % PENTA.length], 0, .6, .16, 'triangle');
   const good = () => [5, 7, 8, 10].forEach((n, i) => tone(PENTA[n], i * .07, .5, .13, 'triangle')), oops = () => { tone(311, 0, .25, .09); tone(277, .12, .35, .08); }, tap = () => tone(660, 0, .12, .06, 'triangle');
-  const SHIFT = { math: 1, eng: 1.122, tr: .891, kesif: .749, zeka: .944, bilsem: .841 }; let walk = 5;
+  // Ozgun macera ezgisi: arp, flut, yumusak yaylilar; arkada ruzgar, kus, cirkir bocegi.
+  const KEYS = { math: 0, eng: 5, tr: -2, kesif: -5, zeka: 2, bilsem: -3 }, hz = (m) => 440 * 2 ** ((m - 69) / 12);
+  const CH = { Dm: [50, 57, 62, 65], C: [48, 55, 60, 64], G: [43, 50, 59, 62], F: [41, 53, 60, 65], Am: [45, 52, 60, 64] };
+  const BARS = ['Dm', 'C', 'G', 'Dm', 'F', 'C', 'Am', 'Dm', 'F', 'G', 'Am', 'F', 'C', 'G', 'Am', 'Dm'];
+  const TUNE = [[69, 2, 74, 1], [72, 1.5, 71, .5, 67, 1], [71, 2, 74, 1], [69, 3], [72, 1, 69, 1, 65, 1], [67, 2, 64, 1], [64, 1, 69, 1, 72, 1], [69, 3], [77, 2, 76, 1], [74, 1, 71, 1, 74, 1], [76, 3], [72, 1.5, 74, .5, 72, 1], [67, 1, 72, 1, 76, 1], [74, 2, 71, 1], [72, 1, 71, 1, 69, 1], [74, 3]];
+  let bus, air, stepN = 0, nextT = 0;
+  function voiceOf(f, t, len, vol, kind) {
+    const g = ac.createGain(), o = ac.createOscillator(), end = t + len; o.frequency.value = f; g.gain.setValueAtTime(0, t);
+    if (kind === 'harp') { o.type = 'triangle'; g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, end); }
+    else if (kind === 'flute') { const v = ac.createOscillator(), d = ac.createGain(), o2 = ac.createOscillator(), g2 = ac.createGain(); v.frequency.value = 5; d.gain.setValueAtTime(0, t); d.gain.linearRampToValueAtTime(f * .007, t + .5); v.connect(d); d.connect(o.frequency); o2.frequency.value = f * 2; g2.gain.value = .16; o2.connect(g2).connect(g); g.gain.linearRampToValueAtTime(vol, t + .09); g.gain.setValueAtTime(vol, Math.max(t + .1, end - .16)); g.gain.linearRampToValueAtTime(0, end); v.start(t); v.stop(end); o2.start(t); o2.stop(end); }
+    else { const l = ac.createBiquadFilter(); l.frequency.value = 620; o.type = 'sawtooth'; o.detune.value = kind; g.gain.linearRampToValueAtTime(vol, t + len * .4); g.gain.linearRampToValueAtTime(0, end); o.connect(l).connect(g); g.connect(bus); o.start(t); o.stop(end); return; }
+    o.connect(g); g.connect(bus); o.start(t); o.stop(end + .02);
+  }
+  function chirp(t) { const pan = ac.createStereoPanner(), b = 2300 + Math.random() * 1500; pan.pan.value = Math.random() * 1.6 - .8; pan.connect(bus); for (let i = 0, n = randInt(2, 5); i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(), s = t + i * .13; o.frequency.setValueAtTime(b, s); o.frequency.exponentialRampToValueAtTime(b * (1.15 + Math.random() * .25), s + .05); o.frequency.exponentialRampToValueAtTime(b * .9, s + .1); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.022, s + .02); g.gain.linearRampToValueAtTime(0, s + .1); o.connect(g).connect(pan); o.start(s); o.stop(s + .12); } }
+  function cricket(t) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 4150 + Math.random() * 300; g.gain.setValueAtTime(0, t); for (let i = 0; i < 9; i++) { g.gain.linearRampToValueAtTime(.007, t + i * .055 + .015); g.gain.linearRampToValueAtTime(0, t + i * .055 + .045); } o.connect(g).connect(bus); o.start(t); o.stop(t + .55); }
+  function wind() {
+    const n = ac.sampleRate * 4, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * .97 + (Math.random() * 2 - 1) * .03; d[i] = v * 5 * Math.min(1, i / 8000, (n - i) / 8000); }
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = .5; g.gain.value = .05; l.frequency.value = .09; lg.gain.value = .03; l.connect(lg).connect(g.gain); s.connect(f).connect(g).connect(bus); s.start(); l.start(); return [s, l];
+  }
+  function beat(i, t, e) {
+    const bar = Math.floor(i / 6) % 16, pass = Math.floor(i / 96) % 3, k = KEYS[st.world] || 0, c = CH[BARS[bar]], n = i % 6, dark = Sahne.night();
+    voiceOf(hz(c[[0, 1, 2, 3, 2, 1][n]] + k), t, 1.9, n ? .05 : .075, 'harp'); if (n === 3) voiceOf(hz(c[3] + 12 + k), t + .03, 1.6, .022, 'harp');
+    if (!n) { for (const m of c.slice(1)) { voiceOf(hz(m + k), t, e * 6.6, .008, -6); voiceOf(hz(m + k), t, e * 6.6, .008, 7); } if (pass < 2) { let at = t; const b = TUNE[bar]; for (let j = 0; j < b.length; j += 2) { const len = b[j + 1] * e * 2; voiceOf(hz(b[j] + k), at, len * .97, .05, 'flute'); at += len; } } if (dark) { cricket(t); cricket(t + .9); } else if (Math.random() < .55) chirp(t + Math.random()); }
+  }
   function music(on) {
-    clearInterval(mtimer); if (!on) return;
-    mtimer = setInterval(() => { if (document.hidden || !st.music || speaking()) return; walk = Math.max(0, Math.min(9, walk + randInt(-2, 2))); const k = SHIFT[st.world] || 1; tone(PENTA[walk] * k, 0, 2.4, .028); if (Math.random() < .3) tone(PENTA[walk % 5] * k / 2, 0, 4, .03); }, 720);
+    clearInterval(mtimer); if (air) { air.forEach((n) => n.stop()); air = null; } if (bus) { const b = bus; b.gain.setTargetAtTime(0, ac.currentTime, .1); setTimeout(() => b.disconnect(), 700); bus = null; } if (!on) return;
+    audio(); bus = ac.createGain(); bus.gain.value = 0; bus.connect(out); bus.connect(wet); air = wind(); stepN = 0; nextT = ac.currentTime + .6;
+    mtimer = setInterval(() => { bus.gain.setTargetAtTime(document.hidden ? 0 : (speaking() ? .28 : 1), ac.currentTime, .25); if (document.hidden) return; if (nextT < ac.currentTime) nextT = ac.currentTime + .05; const e = Sahne.night() ? .4 : .32; while (nextT < ac.currentTime + .3) { beat(stepN++, nextT, e); nextT += e; } }, 90);
   }
   const synth = window.speechSynthesis; let voices = [], sayT;
   const loadV = () => { voices = synth ? synth.getVoices() : []; }; if (synth) { loadV(); synth.onvoiceschanged = loadV; }
-  const voiceFor = (l) => { const v = voices.filter((x) => x.lang.toLowerCase().startsWith(l.slice(0, 2))); return v.find((x) => /premium|enhanced|siri|geliş/i.test(x.name)) || v.find((x) => x.lang.replace('_', '-') === l) || v[0]; };
+  const voiceFor = (l) => { const v = voices.filter((x) => x.lang.toLowerCase().startsWith(l.slice(0, 2))); return v.find((x) => x.voiceURI === st.narrator) || v.find((x) => /premium|enhanced|siri|geliş/i.test(x.name)) || v.find((x) => x.lang.replace('_', '-') === l) || v[0]; };
   const speaking = () => !!src || !!(synth && synth.speaking);
   function hush() { clearTimeout(sayT); if (src) { try { src.stop(); } catch (e) {} src = null; } if (synth && (synth.speaking || synth.pending)) synth.cancel(); }
   // Kayitli ses: mp3 icinden sadece gereken parca calinir.
@@ -72,18 +96,28 @@
     return false;
   }
   let token = 0;
-  async function say(text, lang = 'tr-TR') {
+  // Aile sesi: ebeveynin kaydettigi cumleler yalnizca bu iPad'de saklanir ve her zaman once calinir.
+  const mine = {}, db = new Promise((ok) => { try { const r = indexedDB.open('nil-burce-sesler', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } });
+  db.then((d) => { if (d) d.transaction('s').objectStore('s').openCursor().onsuccess = (e) => { const c = e.target.result; if (c) { mine[c.key] = c.value; c.continue(); } }; });
+  const keep = (k, v) => db.then((d) => new Promise((ok, no) => { if (!d) return no(new Error('kayit yok')); const t = d.transaction('s', 'readwrite'), s = t.objectStore('s'); v ? s.put(v, k) : s.delete(k); t.oncomplete = () => { if (v) mine[k] = v; else delete mine[k]; ok(); }; t.onerror = t.onabort = () => no(t.error); }));
+  async function family(text, tk) {
+    let buf; try { buf = await audio().decodeAudioData(mine[text].slice(0)); } catch (e) { return false; } if (tk !== token) return true;
+    src = ac.createBufferSource(); src.buffer = buf; src.connect(out); const me = src; src.onended = () => { if (src === me) src = null; }; src.start(); return true;
+  }
+  async function say(text, lang = 'tr-TR', pitch = 1) {
     const tk = ++token; hush(); if (!st.voice || !text) return;
+    if (mine[text] && await family(text, tk)) return;
     const v = voiceFor(lang);
     if ((st.recorded || !v) && await rec(text, tk)) return;
     if (!synth || tk !== token) return;
-    sayT = setTimeout(() => { const u = new SpeechSynthesisUtterance(text); if (v) u.voice = v; u.lang = v ? v.lang : lang; u.rate = lang === 'en-US' ? .85 : .95; u.pitch = 1.08; say.keep = u; synth.speak(u); }, 60);
+    // Cumle cumle okur: her cumleden sonra kisa bir nefes payi kalir.
+    sayT = setTimeout(() => { say.keep = (text.match(/[^.!?]+[.!?]*\s*/g) || [text]).map((s) => { const u = new SpeechSynthesisUtterance(s.trim()); if (v) u.voice = v; u.lang = v ? v.lang : lang; u.rate = lang === 'en-US' ? .82 : .9; u.pitch = pitch; synth.speak(u); return u; }); }, 60);
   }
-
   // ---------- Ana ekran ----------
   const swap = (fn) => { if (!document.startViewTransition || document.hidden) return fn(); const v = document.startViewTransition(fn); v.ready.catch(() => {}); v.finished.catch(() => {}); };
-  const LAND = { math: ['#7fd6d0', '#3f8fa8'], eng: ['#9be08f', '#a8764a'], tr: ['#6fcf7c', '#7a5a3a'], kesif: ['#a99bea', '#5a4a94'], zeka: ['#ffcf7a', '#a8583f'], bilsem: ['#8fe6c0', '#2f7478'] };
-  const land = (w) => `<svg viewBox="0 0 190 108"><path d="M14 34 Q40 78 78 96 Q96 112 112 94 Q152 78 176 34 Z" fill="${LAND[w][1]}"/><path d="M58 52 L80 92 M118 50 L104 88" stroke="#0002" stroke-width="6" stroke-linecap="round"/><ellipse cx="95" cy="32" rx="90" ry="27" fill="${LAND[w][0]}"/><ellipse cx="95" cy="26" rx="74" ry="17" fill="#ffffff55"/></svg>`;
+  const LAND = { math: ['#8db84a', '#8a7f68'], eng: ['#a3c45c', '#947c6c'], tr: ['#5f9a48', '#6b6350'], kesif: ['#4f7a86', '#4a5470'], zeka: ['#c9a04c', '#94664a'], bilsem: ['#5fa37c', '#54706a'] };
+  const TUFT = Array.from({ length: 22 }, (_, i) => { const a = i * Math.PI / 21, x = 95 - Math.cos(a) * 86, y = 34 + Math.sin(a) * 23; return `M${x - 6} ${y - 5}l3 ${13 + i * 7 % 8}l4 -12z`; }).join('');
+  const land = (w) => `<svg viewBox="0 0 190 108"><path d="M12 36 L30 62 L42 66 L58 90 L74 92 L92 108 L112 92 L128 86 L142 66 L160 58 L178 36 Z" fill="${LAND[w][1]}"/><path d="M42 66 L58 90 L74 92 L66 60 Z M112 92 L128 86 L142 66 L120 58 Z" fill="#0000002e"/><path d="M74 62 L92 108 L100 64 Z" fill="#ffffff2e"/><path d="${TUFT}" fill="${LAND[w][0]}"/><ellipse cx="95" cy="32" rx="90" ry="26" fill="${LAND[w][0]}"/><ellipse cx="88" cy="27" rx="66" ry="15" fill="#fff8c033"/><g fill="#fff6dc"><circle cx="30" cy="34" r="3.500"/><circle cx="158" cy="36" r="3.500"/><circle cx="140" cy="46" r="3"/></g></svg>`;
   function home() {
     $('starN').textContent = st.stars; $('meArt').innerHTML = photo(st.buddy);
     $('tabs').innerHTML = NB.WORLDS.map((w) => `<button data-w="${w.id}" aria-current="${w.id === st.world}"><span>${S[w.icon]}</span>${w.name}</button>`).join('');
@@ -206,17 +240,32 @@
     const o = sheet(`<div class="story-art">${chArt(c)}</div><h2>${c.title}</h2><p>${c.fullText}</p><div class="row">${i ? '<button class="cta alt" data-s="-1">Önceki</button>' : ''}<button class="cta" data-s="0">Dinle</button>${i < now ? '<button class="cta alt" data-s="1">Sonraki</button>' : ''}<button class="cta alt" data-x>Kapat</button></div>`, () => { token++; hush(); });
     const read = () => say(`${c.title}. ${c.fullText}`); o.el.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; const d = +b.dataset.s; if (d) openStory(i + d); else read(); }); read();
   }
-  function openCast() { const o = sheet(`<h2>Yol arkadaşını seç</h2><div class="pick">${CAST.map((c) => `<button data-c="${c.id}" aria-pressed="${c.id === st.buddy}"><div class="pic">${photo(c.id)}</div>${c.name}</button>`).join('')}</div>`); o.el.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; const c = CAST.find((k) => k.id === b.dataset.c); st.buddy = c.id; save(); $('meArt').innerHTML = photo(c.id); o.el.querySelectorAll('[data-c]').forEach((k) => k.setAttribute('aria-pressed', k === b)); note(6); say(c.hi); }); }
+  function openCast() { const o = sheet(`<h2>Yol arkadaşını seç</h2><div class="pick">${CAST.map((c) => `<button data-c="${c.id}" aria-pressed="${c.id === st.buddy}"><div class="pic">${photo(c.id)}</div>${c.name}</button>`).join('')}</div>`); o.el.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; const c = CAST.find((k) => k.id === b.dataset.c); st.buddy = c.id; save(); $('meArt').innerHTML = photo(c.id); o.el.querySelectorAll('[data-c]').forEach((k) => k.setAttribute('aria-pressed', k === b)); note(6); say(c.hi, 'tr-TR', { link: .9, aydin: .7, navi: 1.45, korok: 1.6, findik: 1.35, zelda: 1.1 }[c.id] || 1.2); }); }
   function openAlbum() { sheet(`<h2>Çıkartma defteri</h2><p>${st.stickers.length} / ${NB.STICKER_CATALOG.length} toplandı. Her güzel turda yenisi gelir.</p><div class="pick">${NB.STICKER_CATALOG.map((c) => { const has = st.stickers.includes(c.id), k = sticker(c); return `<div class="stk ${has ? '' : 'no'}"><div class="pic">${has ? k.art : S.chest}</div>${has ? k.name : '?'}</div>`; }).join('')}</div><div class="row"><button class="cta" data-x>Kapat</button></div>`); }
+  // ---------- Aile sesi kaydi ----------
+  function openStudio() {
+    const list = [[`Hoş geldin ${NAME}!`, 'Karşılama'], ...NB.STORY_CHAPTERS.map((c) => [`${c.title}. ${c.fullText}`, `Hikâye: ${c.title}`]), ...CAST.map((c) => [c.hi, c.name]), ...[...new Set(BRAVO)].map((t) => [t, 'Kutlama']), ...ENC.map((t) => [t, 'Cesaret'])]; let mr = null, at = -1;
+    const acts = (i) => `<button data-r="${i}" class="${at === i ? 'on' : ''}">${at === i ? 'Bitir' : (mine[list[i][0]] ? 'Yeniden' : 'Kaydet')}</button>${mine[list[i][0]] && at !== i ? `<button data-l="${i}">Dinle</button><button data-d="${i}">Sil</button>` : ''}`;
+    const o = sheet(`<h2>Kendi sesinle anlat</h2><p>Cümleyi oku, sonra “Bitir”e dokun. Kaydettiğin cümlelerde iPad’in sesi yerine senin sesin çalar. Kayıtlar yalnızca bu iPad’de durur.</p>${list.map(([t, n], i) => `<div class="set line"><span><small>${n}</small>${t}</span><div id="ln${i}">${acts(i)}</div></div>`).join('')}<div class="row"><button class="cta" data-x>Kapat</button></div>`, () => { if (mr && mr.state !== 'inactive') mr.stop(); music(st.music); home(); });
+    const show = (i) => { const e = $('ln' + i); if (e) e.innerHTML = acts(i); }; music(false);
+    o.el.addEventListener('click', async (e) => {
+      const d = e.target.closest('button')?.dataset; if (!d) return;
+      if (d.l) { hush(); return void family(list[d.l][0], ++token); } if (d.d) { await keep(list[d.d][0], null).catch(() => {}); return show(+d.d); } if (!d.r) return;
+      const i = +d.r; if (mr) { if (at === i && mr.state !== 'inactive') mr.stop(); return; }
+      token++; hush(); let mic; try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true } }); } catch (err) { return alert('Mikrofona izin verilmedi. Safari ayarlarından bu site için mikrofonu açın.'); }
+      const bits = [], ty = ['audio/mp4', 'audio/webm'].find((k) => MediaRecorder.isTypeSupported(k)); mr = new MediaRecorder(mic, ty ? { mimeType: ty } : {}); at = i; mr.ondataavailable = (k) => bits.push(k.data);
+      mr.onstop = async () => { mic.getTracks().forEach((k) => k.stop()); try { await keep(list[i][0], await new Blob(bits).arrayBuffer()); } catch (err) { alert('Kayıt saklanamadı.'); } mr = null; at = -1; show(i); }; mr.start(); show(i);
+    });
+  }
   function openParent() {
     const a = randInt(6, 9), b = randInt(6, 9), ans = prompt(`Ebeveyn bölümü. ${a} × ${b} kaç eder?`); if (Number(ans) !== a * b) return;
     const ks = Object.keys(st.skillHits).sort(), tog = (k, t) => `<div class="set"><span>${t}</span><button data-t="${k}" class="${st[k] ? 'on' : ''}">${st[k] ? 'Açık' : 'Kapalı'}</button></div>`, mk = (st.mocks || []).slice(-3).map((m) => `${m.d}: ${m.ok} / ${m.n}`).join(', ');
     const o = sheet(`<h2>Gelişim ve ayarlar</h2><p>${st.stars} yıldız. Yüzdeler, cevapların ne kadarının doğru olduğunu gösterir.</p>${ks.map((k) => { const h = st.skillHits[k], t = h + (st.skillMiss[k] || 0), p = Math.round(h / t * 100); return `<div class="rep"><span>${k}</span><div class="meter"><i style="width:${p}%"></i></div><span>%${p}</span></div>`; }).join('') || '<p>Henüz soru çözülmedi.</p>'}${mk ? `<p class="note" style="margin-top:12px">Son deneme turları: ${mk}</p>` : ''}
       <p class="note" style="margin-top:14px">BİLSEM bölümündeki sorular özgün alıştırmalardır, gerçek uygulama soruları değildir. Seçilmeyi garanti etmez.</p>
-      ${tog('music', 'Müzik')}${tog('voice', 'Sesli okuma')}${tog('recorded', 'Kayıtlı sesi kullan (iPad sesi yerine)')}
-      <div class="set"><span>Eski iPad’deki ilerlemeyi getir</span><button data-in>Kod gir</button></div><div class="set"><span>Bu iPad’in aktarım kodu</span></div><div class="code">${NB.encode(st)}</div>
+      ${tog('music', 'Müzik ve doğa sesleri')}${tog('voice', 'Sesli okuma')}${tog('recorded', 'Kayıtlı sesi kullan (iPad sesi yerine)')}
+      <div class="set"><span>Eski iPad’deki ilerlemeyi getir</span><button data-in>Kod gir</button></div><div class="set"><span>Hikâyeleri ve kutlamaları kendi sesinle kaydet</span><button data-studio>Kaydet</button></div><div class="set"><span>Anlatıcı sesi: <b id="nar">${voiceFor("tr-TR")?.name || "bulunamadı"}</b></span><button data-nar>Değiştir</button></div><div class="set"><span>Bu iPad’in aktarım kodu</span></div><div class="code">${NB.encode(st)}</div>
       <div class="set"><span>iPad mini 1 sürümünü aç</span><button data-mini>Aç</button></div><p class="note" style="margin-top:12px">Ana ekrana eklemek için Safari’de Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokunun. Uygulama tam ekran açılır ve internetsiz de çalışır.</p><div class="row"><button class="cta" data-x>Kapat</button></div>`, home);
-    o.el.addEventListener('click', (e) => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.t) { st[d.t] = !st[d.t]; e.target.className = st[d.t] ? 'on' : ''; e.target.textContent = st[d.t] ? 'Açık' : 'Kapalı'; if (d.t === 'music') music(st.music); if (!st.voice) hush(); save(); } else if ('in' in d) { const c = prompt('Aktarım kodu:'); if (c) { if (NB.decode(c, st)) { save(); o.close(); } else alert('Kod hatalı, kontrol edip yeniden deneyin.'); } } else if ('mini' in d) location.href = 'index.html?mini'; });
+    o.el.addEventListener('click', (e) => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.t) { st[d.t] = !st[d.t]; e.target.className = st[d.t] ? 'on' : ''; e.target.textContent = st[d.t] ? 'Açık' : 'Kapalı'; if (d.t === 'music') music(st.music); if (!st.voice) hush(); save(); } else if ('studio' in d) openStudio(); else if ('nar' in d) { const v = voices.filter((x) => x.lang.toLowerCase().startsWith('tr')); if (v.length) { const n = v[(v.indexOf(voiceFor('tr-TR')) + 1) % v.length]; st.narrator = n.voiceURI; save(); $('nar').textContent = n.name; say('Merhaba! Yeni bir maceraya hazır mısın?'); } } else if ('in' in d) { const c = prompt('Aktarım kodu:'); if (c) { if (NB.decode(c, st)) { save(); o.close(); } else alert('Kod hatalı, kontrol edip yeniden deneyin.'); } } else if ('mini' in d) location.href = 'index.html?mini'; });
   }
 
   // ---------- Resim atolyesi ----------
